@@ -23,6 +23,8 @@ WIDGET_TOOLS = {"mcp__visualize__show_widget"}
 SCHEDULE_TOOLS = {"CronCreate", "ScheduleWakeup", "mcp__scheduled-tasks__create_scheduled_task"}
 TRACKER_TOOLS = {"mcp__atlassian__createJiraIssue"}
 TRACKER_BASH = re.compile(r"gh\s+issue\s+create")
+# The desktop app's closing card (recap + question). Text after it often repeats it.
+CLOSING_CARD_TOOL = "mcp__ccd_turn__wrap_up"
 # Phrases that park work without recording it. A proxy: it also matches
 # harmless uses, so read the rate as a trend, not an exact count.
 DEFERRAL = re.compile(
@@ -55,7 +57,8 @@ def tool_flags(block: dict[str, Any]) -> dict[str, bool]:
 
 def new_turn() -> dict[str, Any]:
     return {"text": "", "style": None, "week": "",
-            "widget": False, "schedule": False, "record": False}
+            "widget": False, "schedule": False, "record": False,
+            "progress_words": 0, "pending_words": 0, "card": False, "text_after_card": False}
 
 
 def absorb_assistant(turn: dict[str, Any], entry: dict[str, Any], style: str) -> None:
@@ -63,19 +66,32 @@ def absorb_assistant(turn: dict[str, Any], entry: dict[str, Any], style: str) ->
 
     Style and week are fixed by the turn's first assistant message. Text blocks
     of one message are joined; a later message replaces an earlier one, which
-    drops progress lines and keeps the final message.
+    drops progress lines and keeps the final message. Progress text is text that
+    a later tool call follows in the same turn; the closing card is not such a call.
     """
     blocks = entry["message"]["content"]
     texts = [b["text"] for b in blocks if b.get("type") == "text" and b.get("text", "").strip()]
     if texts:
         turn["text"] = "\n".join(texts)
     for block in blocks:
-        if block.get("type") == "tool_use":
-            for key, hit in tool_flags(block).items():
-                turn[key] = turn[key] or hit
+        if block.get("type") == "text" and block.get("text", "").strip():
+            turn["pending_words"] += len(block["text"].split())
+            turn["text_after_card"] = turn["text_after_card"] or turn["card"]
+        elif block.get("type") == "tool_use":
+            absorb_tool(turn, block)
     if turn["style"] is None:
         turn["style"] = style
         turn["week"] = iso_week(entry.get("timestamp", ""))
+
+
+def absorb_tool(turn: dict[str, Any], block: dict[str, Any]) -> None:
+    for key, hit in tool_flags(block).items():
+        turn[key] = turn[key] or hit
+    if block.get("name") == CLOSING_CARD_TOOL:
+        turn["card"] = True
+        return
+    turn["progress_words"] += turn["pending_words"]
+    turn["pending_words"] = 0
 
 
 def finish_turn(turn: dict[str, Any]) -> dict[str, Any] | None:
@@ -90,6 +106,9 @@ def finish_turn(turn: dict[str, Any]) -> dict[str, Any] | None:
         "schedule": turn["schedule"],
         "deferred": bool(DEFERRAL.search(turn["text"])),
         "record": turn["record"],
+        "progress_words": turn["progress_words"],
+        "card": turn["card"],
+        "text_after_card": turn["text_after_card"],
     }
 
 
@@ -134,6 +153,8 @@ def summarize(turns: list[dict[str, Any]]) -> dict[str, float]:
     words = sorted(t["words"] for t in turns)
     deferred = [t for t in turns if t["deferred"]]
     per100 = lambda key: 100 * sum(t[key] for t in turns) / len(turns)
+    progress = sum(t["progress_words"] for t in turns)
+    carded = [t for t in turns if t["card"]]
     return {
         "turns": len(turns),
         "median_words": statistics.median(words),
@@ -143,6 +164,10 @@ def summarize(turns: list[dict[str, Any]]) -> dict[str, float]:
         "deferred_pct": 100 * len(deferred) / len(turns),
         "deferred_recorded_pct": (100 * sum(t["record"] for t in deferred) / len(deferred))
         if deferred else float("nan"),
+        "progress_turn_pct": 100 * sum(t["progress_words"] > 0 for t in turns) / len(turns),
+        "progress_word_pct": 100 * progress / ((progress + sum(words)) or 1),
+        "after_card_pct": (100 * sum(t["text_after_card"] for t in carded) / len(carded))
+        if carded else float("nan"),
     }
 
 
@@ -165,8 +190,9 @@ def render(turns: list[dict[str, Any]], by: str, min_turns: int) -> str:
     for turn in turns:
         groups[group_key(turn, by)].append(turn)
     header = ("| Group | Turns | Median words | P90 words | Visuals /100 | "
-              "Schedules /100 | Deferral phrase % | Deferrals recorded % |\n"
-              "|---|---|---|---|---|---|---|---|")
+              "Schedules /100 | Deferral phrase % | Deferrals recorded % | "
+              "Turns with progress % | Progress words % | Text after closing card % |\n"
+              "|---|---|---|---|---|---|---|---|---|---|---|")
     rows = []
     for name in sorted(groups):
         if len(groups[name]) < min_turns:
@@ -174,7 +200,9 @@ def render(turns: list[dict[str, Any]], by: str, min_turns: int) -> str:
         s = summarize(groups[name])
         rows.append(f"| {name} | {s['turns']} | {s['median_words']:.0f} | {s['p90_words']} | "
                     f"{s['widget_per_100']:.1f} | {s['schedule_per_100']:.1f} | "
-                    f"{s['deferred_pct']:.1f} | {s['deferred_recorded_pct']:.0f} |")
+                    f"{s['deferred_pct']:.1f} | {s['deferred_recorded_pct']:.0f} | "
+                    f"{s['progress_turn_pct']:.0f} | {s['progress_word_pct']:.0f} | "
+                    f"{s['after_card_pct']:.0f} |")
     return "\n".join([header, *rows])
 
 
