@@ -108,13 +108,46 @@ class AnalyzeSessionTest(unittest.TestCase):
     def test_turn_without_final_text_is_skipped(self) -> None:
         self.assertEqual(metrics.analyze_session([prompt(), reply(tool("Read"))])["turns"], [])
 
+    def test_text_followed_by_a_tool_in_the_same_turn_is_progress(self) -> None:
+        lines = [prompt(), reply(text("vou ler o arquivo agora"), tool("Read")), tool_result(),
+                 reply(text("achei dois erros"), tool("Edit")), tool_result(),
+                 reply(text("pronto, dois arquivos mudaram"))]
+        turn = metrics.analyze_session(lines)["turns"][0]
+        self.assertEqual((turn["progress_words"], turn["words"]), (8, 4))
+
+    def test_turn_with_only_a_final_message_has_no_progress(self) -> None:
+        lines = [prompt(), reply(tool("Read")), tool_result(), reply(text("a b c"))]
+        self.assertEqual(metrics.analyze_session(lines)["turns"][0]["progress_words"], 0)
+
+    def test_report_before_and_after_the_closing_card_is_a_repeat(self) -> None:
+        report = " ".join(["palavra"] * metrics.CARD_REPEAT_MIN_WORDS)
+        repeated = [prompt(), reply(text(report), tool(metrics.CLOSING_CARD_TOOL)),
+                    tool_result(), reply(text("de novo o resumo"))]
+        turn = metrics.analyze_session(repeated)["turns"][0]
+        self.assertTrue(turn["card"] and turn["card_repeat"])
+
+    def test_report_only_after_the_card_is_not_a_repeat(self) -> None:
+        # O que a regra do Stack Focus pede: o relatório vem uma vez, depois do cartão.
+        report = " ".join(["palavra"] * metrics.CARD_REPEAT_MIN_WORDS)
+        once = [prompt(), reply(text("ok"), tool(metrics.CLOSING_CARD_TOOL)), tool_result(),
+                reply(text(report))]
+        turn = metrics.analyze_session(once)["turns"][0]
+        self.assertTrue(turn["card"])
+        self.assertFalse(turn["card_repeat"])
+
+    def test_report_before_the_card_with_nothing_after_is_not_a_repeat(self) -> None:
+        report = " ".join(["palavra"] * metrics.CARD_REPEAT_MIN_WORDS)
+        lines = [prompt(), reply(text(report), tool(metrics.CLOSING_CARD_TOOL))]
+        self.assertFalse(metrics.analyze_session(lines)["turns"][0]["card_repeat"])
+
     def test_week_label_comes_from_the_first_assistant_timestamp(self) -> None:
         self.assertEqual(metrics.analyze_session([prompt(), reply(text("a"))])["turns"][0]["week"], "2026-W45")
 
 
 class SummarizeTest(unittest.TestCase):
     def turns(self) -> list:
-        base = {"widget": False, "schedule": False, "deferred": False, "record": False}
+        base = {"widget": False, "schedule": False, "deferred": False, "record": False,
+                "progress_words": 0, "card": False, "card_repeat": False}
         return [dict(base, words=10), dict(base, words=20, widget=True),
                 dict(base, words=30, deferred=True, record=True),
                 dict(base, words=40, deferred=True)]
@@ -124,16 +157,27 @@ class SummarizeTest(unittest.TestCase):
         self.assertEqual((s["median_words"], s["widget_per_100"], s["deferred_pct"]), (25, 25, 50))
         self.assertEqual(s["deferred_recorded_pct"], 50)
 
+    def test_progress_share_counts_words_and_turns(self) -> None:
+        base = {"widget": False, "schedule": False, "deferred": False, "record": False,
+                "card": False, "card_repeat": False}
+        turns = [dict(base, words=30, progress_words=10), dict(base, words=40, progress_words=0),
+                 dict(base, words=10, progress_words=0, card=True, card_repeat=True),
+                 dict(base, words=10, progress_words=0, card=True)]
+        s = metrics.summarize(turns)
+        self.assertEqual((s["progress_turn_pct"], s["progress_word_pct"]), (25, 10))
+        self.assertEqual(s["card_repeat_pct"], 50)
+
     def test_no_deferrals_gives_nan_not_a_crash(self) -> None:
         s = metrics.summarize([dict(words=5, widget=False, schedule=False, deferred=False,
-                                    record=False)])
+                                    record=False, progress_words=0, card=False,
+                                    card_repeat=False)])
         self.assertNotEqual(s["deferred_recorded_pct"], s["deferred_recorded_pct"])
 
 
 class RenderTest(unittest.TestCase):
     def test_groups_by_style_and_hides_small_groups(self) -> None:
         turn = dict(words=5, widget=False, schedule=False, deferred=False, record=False,
-                    week="2026-W45")
+                    progress_words=0, card=False, card_repeat=False, week="2026-W45")
         turns = [dict(turn, style=metrics.FOCUS_STYLE)] * 3 + [dict(turn, style="none")]
         table = metrics.render(turns, "style", min_turns=2)
         self.assertIn("| Stack Focus | 3 |", table)

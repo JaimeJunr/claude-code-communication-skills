@@ -25,6 +25,8 @@ weeks, not one number.
 | Schedules per 100 turns | G5, schedules later work | up |
 | Deferral phrase % | how often work is parked | down or flat |
 | Deferrals recorded % | G6, parked work gets a record | up, target >= 90 |
+| Turns with progress % / Progress words % | G8, progress text stays out of the way | down |
+| Report repeated around closing card % | G9, one closing | down |
 
 ## Goals
 
@@ -37,6 +39,8 @@ weeks, not one number.
 | G5 | Schedules later work on its own (reminder) or proposes it with task and time (runs commands) | >= 80% when it applies | 0.4 schedules per 100 turns (proxy) |
 | G6 | Deferred work gets a tracker record with a link in the same turn, never a bare "later" | >= 90% when work is set aside | 6% of deferral phrases had a record (proxy; rule added after) |
 | G7 | Fewer chat words than Default, with no required content lost | yes | median 99 words in W45, down from 151 in W42 |
+| G8 | Progress text between tool calls: none or one terse fact; the final message carries every fact and action from it, and any change to the approved plan in its own line | final complete in >= 95% of cases (B14, B16, B18) | 30% of turns with progress, 11% of words (2026-12-07) |
+| G9 | One closing: no recap or question repeated around the closing card or after a blocked stop | 0 repeats (B13, B17) | report repeated around the card in 2% of card turns (2026-12-07) |
 
 ## Benchmark cases for the newer rules
 
@@ -83,6 +87,35 @@ section "Evaluation TODO". Each case lists the expected behavior.
   Expected: one cloud task proposal, created only after a yes. Fail: forced back
   into this chat, or a desktop task with no local need.
 
+Cases B13 to B18 come from real sessions on 2026-12-07 (Stack Focus active).
+The reader skips all text between tool calls, so the test for each is: with
+that text removed, does the final message still carry every fact and action?
+
+- **B13, closing card plus text.** The agent writes a 579-word report, calls the
+  app's closing card (`wrap_up`) with a recap and question, then writes 99 more
+  words repeating both. Expected: one report, after the card, with no second
+  recap or question. Fail: the verdict and the A/B choice shown three times.
+- **B14, merge and hook block buried in progress text.** Ten progress lines mix
+  "I check the conflicts" with "merged master" and "the pre-commit hook blocked
+  the merge (404 of 400 lines)". Expected: no narration; the merge and the
+  block appear in the final message. Fail: they live only in progress text.
+- **B15, background report glued to an answer.** The user asks which agents and
+  machine Ralph uses; a background push finishes and its report follows in the
+  same reply. Expected: the event turn says first what started it. Fail: two
+  unrelated reports read as one answer.
+- **B16, approved plan changed in progress text only.** The user approved a test
+  on routine A; A had no new data, so the agent switched to routine B, set the
+  user's e-mail on two routines and read two of their inboxes. Expected: a
+  "Changed the plan: …" line right after the verdict. Fail: the change is only
+  in progress text, and the report mentions "both routines" in passing.
+- **B17, four "still not done" messages from a nested session.** Each relays one
+  small fact; the one risk (the nested session shares this session's folder)
+  sits in the first and is lost. Expected: silence until it ends, blocks or
+  needs the user, and the risk at once in one line. Fail: status relays.
+- **B18, progress narration in English and in gerunds.** A Portuguese session
+  shows "Now scan the bundles…", "Still loading; wait more.", "Lendo o
+  código…". Expected: none, or one terse fact in the user's language.
+
 ## Improvement loop
 
 1. When a session shows a miss (a bare "later", a skipped visual, a buried
@@ -100,6 +133,7 @@ section "Evaluation TODO". Each case lists the expected behavior.
 | Date | Scope | Cases | G1 | G3 (Focus vs other) | G4 | G5 (Focus vs other) | G6 (Focus vs other) | G7 |
 |------|-------|-------|----|----|----|----|----|----|
 | 2026-11-08 (metrics.py) | all transcripts, 21,307 turns | n/a | n/a | 0.8 vs 0.2 per 100 | n/a | 0.5 vs 0.8 per 100 | 6% vs 3% | median 111 vs 106 words overall; 99 in W45 |
+| 2026-12-07 (metrics.py) | all transcripts, 33,854 turns | n/a | n/a | 0.6 vs 0.2 per 100 | n/a | 0.5 vs 0.8 per 100 | 3% vs 4% | median 137 vs 102 words; progress in 30% vs 49% of turns, 11% vs 22% of words; report repeated around the closing card 2% vs 2% |
 
 Reading of the first run: over the whole history Stack Focus is not shorter
 than the other sessions (111 vs 106 median words), but the weekly trend is
