@@ -44,8 +44,7 @@ only. Measured on 2026-12-07 over 33,854 turns (Stack Focus vs other styles):
 | Share of reply words that is progress text | 11% | 22% |
 | Turns with a closing card where the report is repeated around it | 2% | 2% |
 
-Progress text is what the reader skips, so Stack Focus halves it; the rules
-added on 2026-12-07 aim to cut the rest. A report written both before and after
+Progress text is what the reader skips, so Stack Focus halves it. A report written both before and after
 the app's closing card is rare (2%) but costly when it happens: the reader gets
 the verdict and the question two or three times. Rerun the script to see the
 change. These are proxies from one person's sessions: task mix differs between

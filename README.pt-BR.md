@@ -46,8 +46,8 @@ totais. Medido em 2026-12-07 sobre 33.854 turnos (Stack Focus x outros estilos):
 | Parte das palavras da resposta que é andamento | 11% | 22% |
 | Turnos com cartão de fechamento em que o relatório se repete em volta dele | 2% | 2% |
 
-O andamento é o texto que o leitor pula, e o Stack Focus corta pela metade; as
-regras de 2026-12-07 tentam cortar o resto. O relatório escrito antes e depois
+O andamento é o texto que o leitor pula, e o Stack Focus corta pela metade. O
+relatório escrito antes e depois
 do cartão de fechamento do app é raro (2%), mas custa caro quando acontece: o
 leitor recebe o veredito e a pergunta duas ou três vezes. Rode o script de novo
 para ver a mudança. São indicadores das sessões de uma pessoa:
