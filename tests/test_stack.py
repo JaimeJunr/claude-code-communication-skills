@@ -300,6 +300,18 @@ class StateRoutingAndFocusRulesTest(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertIn(rule, text)
 
+    def test_focus_style_keeps_progress_text_out_of_the_users_way(self):
+        # Casos reais de 2026-12-07: narração no meio do trabalho, desvio do roteiro
+        # aprovado só no andamento, fechamento repetido depois do cartão wrap_up.
+        text = " ".join(self.FOCUS.read_text().split())
+        for rule in ("Text between tool calls: prefer none", "never narration",
+                     "repeats every finding, action with effect and incident",
+                     "Changed the plan:", "Close once", "wrap_up",
+                     "after a hook blocks the stop, add only what changed",
+                     'never "still running"', "Say first what started the turn"):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, text)
+
     def test_focus_style_records_deferred_work_in_a_tracker(self):
         text = " ".join(self.FOCUS.read_text().split())
         for rule in ("Deferred work:", "same turn", "tracker the project uses",
