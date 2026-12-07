@@ -35,6 +35,24 @@ A pesquisa está em [DESIGN.md](docs/research/DESIGN.md) e
 [ANALYSIS.md](docs/research/ANALYSIS.md). O layout segue o marketplace frontend
 vizinho: um plugin por upstream, mais o plugin de integração.
 
+## Medido em sessões reais
+
+`python scripts/metrics.py` lê as transcrições locais de uma pessoa e imprime só
+totais. Medido em 2026-12-07 sobre 33.846 turnos (Stack Focus x outros estilos):
+
+| O quê | Stack Focus | Outros estilos |
+|---|---|---|
+| Turnos com texto de andamento entre ferramentas | 30% | 49% |
+| Parte das palavras da resposta que é andamento | 11% | 22% |
+| Turnos com cartão de fechamento que ainda têm texto depois dele | 99% | 95% |
+
+O andamento é o texto que o leitor pula, e o Stack Focus corta pela metade. A
+última linha é o problema em aberto: o relatório final costuma se repetir em
+volta do cartão de fechamento do app. As regras de 2026-12-07 atacam isso; rode
+o script de novo para ver a mudança. São indicadores das sessões de uma pessoa:
+a mistura de tarefas muda entre os grupos, então leia a direção, não o número
+exato.
+
 ## O que entra e por quê
 
 - [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman): somente a

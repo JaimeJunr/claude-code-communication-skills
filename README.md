@@ -33,6 +33,23 @@ The research and source evidence live in [DESIGN.md](docs/research/DESIGN.md)
 and [ANALYSIS.md](docs/research/ANALYSIS.md). This repository uses the simpler
 per-upstream plugin layout of the sibling frontend marketplace.
 
+## Measured on real sessions
+
+`python scripts/metrics.py` reads one user's local transcripts and prints totals
+only. Measured on 2026-12-07 over 33,846 turns (Stack Focus vs other styles):
+
+| What | Stack Focus | Other styles |
+|---|---|---|
+| Turns with progress text between tool calls | 30% | 49% |
+| Share of reply words that is progress text | 11% | 22% |
+| Turns with a closing card that still get text after it | 99% | 95% |
+
+Progress text is what the reader skips, so Stack Focus halves it. The last row
+is the open problem: the final report is often repeated around the app's closing
+card. The rules added on 2026-12-07 target it; rerun the script to see the
+change. These are proxies from one person's sessions: task mix differs between
+groups, so read the direction, not the exact number.
+
 ## What's included, and why
 
 - [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman):
@@ -374,7 +391,8 @@ No token-savings claim follows from fewer output words alone.
 Per-behavior goals, benchmark cases for the newer rules (visuals, scheduling,
 deferred work recorded in a tracker) and the improvement loop live in
 [docs/GOALS.md](docs/GOALS.md). `python scripts/metrics.py` measures word counts,
-visuals, schedules and recorded deferrals from your own local transcripts.
+visuals, schedules, recorded deferrals, progress text and text after the
+closing card from your own local transcripts.
 
 ## Contributing and licenses
 

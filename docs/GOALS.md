@@ -25,6 +25,8 @@ weeks, not one number.
 | Schedules per 100 turns | G5, schedules later work | up |
 | Deferral phrase % | how often work is parked | down or flat |
 | Deferrals recorded % | G6, parked work gets a record | up, target >= 90 |
+| Turns with progress % / Progress words % | G8, progress text stays out of the way | down |
+| Text after closing card % | G9, one closing | down |
 
 ## Goals
 
@@ -37,6 +39,8 @@ weeks, not one number.
 | G5 | Schedules later work on its own (reminder) or proposes it with task and time (runs commands) | >= 80% when it applies | 0.4 schedules per 100 turns (proxy) |
 | G6 | Deferred work gets a tracker record with a link in the same turn, never a bare "later" | >= 90% when work is set aside | 6% of deferral phrases had a record (proxy; rule added after) |
 | G7 | Fewer chat words than Default, with no required content lost | yes | median 99 words in W45, down from 151 in W42 |
+| G8 | Progress text between tool calls: none or one terse fact; the final message carries every fact and action from it, and any change to the approved plan in its own line | final complete in >= 95% of cases (B14, B16, B18) | 30% of turns with progress, 11% of words (2026-12-07) |
+| G9 | One closing: no recap or question repeated around the closing card or after a blocked stop | 0 repeats (B13, B17) | 99% of card turns have text after the card (2026-12-07) |
 
 ## Benchmark cases for the newer rules
 
@@ -100,6 +104,7 @@ section "Evaluation TODO". Each case lists the expected behavior.
 | Date | Scope | Cases | G1 | G3 (Focus vs other) | G4 | G5 (Focus vs other) | G6 (Focus vs other) | G7 |
 |------|-------|-------|----|----|----|----|----|----|
 | 2026-11-08 (metrics.py) | all transcripts, 21,307 turns | n/a | n/a | 0.8 vs 0.2 per 100 | n/a | 0.5 vs 0.8 per 100 | 6% vs 3% | median 111 vs 106 words overall; 99 in W45 |
+| 2026-12-07 (metrics.py) | all transcripts, 33,846 turns | n/a | n/a | 0.6 vs 0.2 per 100 | n/a | 0.5 vs 0.8 per 100 | 3% vs 4% | median 137 vs 102 words; progress in 30% vs 49% of turns, 11% vs 22% of words; text after closing card 99% vs 95% |
 
 Reading of the first run: over the whole history Stack Focus is not shorter
 than the other sessions (111 vs 106 median words), but the weekly trend is
