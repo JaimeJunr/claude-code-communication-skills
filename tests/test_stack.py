@@ -308,7 +308,17 @@ class StateRoutingAndFocusRulesTest(unittest.TestCase):
                      "repeats every finding, action with effect and incident",
                      "Changed the plan:", "Close once", "wrap_up",
                      "after a hook blocks the stop, add only what changed",
-                     'never "still running"', "Say first what started the turn"):
+                     'never "still running"', "Say first what started the turn",
+                     "one line saying nothing changed", "progress text does not count"):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, text)
+
+    def test_focus_style_keeps_the_guards_that_fit_the_token_cap_tempts_to_cut(self):
+        # Cortadas para caber no teto de 2.000 tokens e devolvidas na revisão de 2026-12-07.
+        text = " ".join(self.FOCUS.read_text().split())
+        for rule in ("narration of what you are about to do", "Give full detail when asked",
+                     "For a question, just answer it", '"the same, prettier", send text only',
+                     "a capability name"):
             with self.subTest(rule=rule):
                 self.assertIn(rule, text)
 
