@@ -19,7 +19,7 @@ token_budget = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(token_budget)
 
 STYLE_FILES = {"focus.md"}
-PLUGIN_NAMES = {"communication-stack", "communication-router", "caveman", "i-have-adhd", "humanizer", "no-ai-slop", "eli5-ste", "stt-repair", "project-todo", "plan-change-reminder"}
+PLUGIN_NAMES = {"communication-stack", "communication-router", "caveman", "i-have-adhd", "humanizer", "no-ai-slop", "eli5-ste", "stt-repair", "project-todo", "plan-change-reminder", "hide-narration"}
 
 
 def styles():
@@ -58,13 +58,13 @@ class StackContractTest(unittest.TestCase):
     def test_no_plugin_ships_hooks(self):
         plugins = sorted(path for path in (ROOT / "plugins").glob("*") if path.is_dir())
         self.assertEqual({path.name for path in plugins}, PLUGIN_NAMES,
-                         f"scanned {len(plugins)} plugin directories; expected 10")
+                         f"scanned {len(plugins)} plugin directories; expected 11")
         # Hooks de estilo dos upstreams (caveman, ADHD...) reinjetariam o output style; só o
         # communication-stack pode ter hook, e só os de contexto; os opcionais próprios têm teste à parte.
         for plugin in plugins:
             with self.subTest(plugin=plugin.name):
                 hooks = [path for path in plugin.rglob("*") if path.is_dir() and path.name == "hooks"]
-                expected = [plugin / "hooks"] if plugin.name in {"communication-stack", "project-todo", "plan-change-reminder"} else []
+                expected = [plugin / "hooks"] if plugin.name in {"communication-stack", "project-todo", "plan-change-reminder", "hide-narration"} else []
                 self.assertEqual(hooks, expected)
                 manifest = plugin / ".claude-plugin" / "plugin.json"
                 self.assertTrue(manifest.is_file(), f"{manifest}: missing manifest")

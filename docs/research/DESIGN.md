@@ -166,6 +166,8 @@ Exception added 2026-11-12: `communication-stack` ships two context hooks that n
 
 Exception added 2026-12-08: the optional `plan-change-reminder` plugin adds one `PreToolUse` reminder on the desktop app's closing card. The same idea inside the output style had no measured effect (docs/GOALS.md, case B16). It stays out of `communication-stack`.
 
+Exception added 2026-12-08: the optional `hide-narration` plugin adds one `MessageDisplay` filter. It changes only what is shown, never the transcript or the model context. The style rule against narration (docs/GOALS.md, G8) did not stop it. It stays out of `communication-stack` because it can hide a fact.
+
 The plugin cannot cancel another plugin's hook injections or old AGENTS.md blocks. Document a one-time migration check for separately installed caveman/ADHD hooks, forced styles, and persisted talk-normal blocks. Report findings through an explicitly invoked diagnostic command if such a command is added later; do not silently modify other installations or add startup chatter.
 
 The audit documents full-rule stacking, ADHD reactivation after compact/resume, duplicate reminders, and persisted blocks in ANALYSIS.md:1309–1315. Caveman's statusline setup offer also conflicts with its own no-offer rule: ANALYSIS.md:1161–1178.

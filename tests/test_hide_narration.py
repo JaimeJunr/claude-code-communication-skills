@@ -1,0 +1,115 @@
+"""Contract for the optional hide-narration plugin: a display-only filter for progress narration.
+
+Todas as frases são inventadas; os padrões vêm de transcrições reais, o texto não.
+"""
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+PLUGIN_DIR = Path(__file__).resolve().parent.parent / "plugins" / "hide-narration"
+SCRIPT = PLUGIN_DIR / "hooks" / "hide_narration.py"
+
+NARRATION = [
+    "Vou ler o arquivo de configuração agora.",
+    "Agora o teste.",
+    "Agora as correções no leitor.",
+    "Agora faço a segunda parte.",
+    "Confiro o resultado no navegador.",
+    "Rodo a suíte antes de seguir.",
+    "Estou lendo o histórico da rotina.",
+    "Lendo o código do leitor.",
+    "Enquanto o build roda, preparo o changelog.",
+    "Antes de implementar, procuro um utilitário pronto.",
+    "Escrevo o teste primeiro.",
+    "Aguardo o revisor.",
+    "Now I'll read the spec.",
+    "Let me check the logs.",
+    "Next, the manual sync.",
+]
+FACTS = [
+    "Estou parado esperando você.",                  # estado que depende do usuário
+    "Aguardo a sua autorização.",
+    "Abro o PR agora?",                              # pergunta: decisão do usuário
+    "Vou apagar as worktrees antigas.",              # ação destrutiva anunciada
+    "Faço o merge agora.",                           # efeito externo
+    "Agora faço o deploy em produção.",
+    "Vou mandar o e-mail ao cliente.",
+    "Confiro, porque o teste falhou.",               # carrega um achado
+    "Agora os 51 testes passam.",                    # número é resultado
+    "Vou parar: o hook bloqueou o commit.",
+    "Rodei a suíte e passou.",                       # passado é relato
+    "O README tem 403 linhas.",
+    "Agora o relatório aparece na aba nova.",        # "agora" + verbo em 3ª pessoa é achado
+    "Agora eles também estão no ticket.",
+    "Descobri a causa no leitor de cota.",
+    "I'll wait for your approval.",
+    "Corrijo um detalhe antes: o botão fechava o painel aberto.",   # depois dos dois-pontos vem o achado
+    "Vou mover os arquivos para outra pasta.",
+    "Escrevo a nota e abro o PR.",
+    "Estou salvando no repositório.",
+    "Vou ligar a nota ao ticket antigo.",
+    "Estou conferindo e depois fecho o ticket.",
+    "Commito e empurro.",
+    "Aplicando de verdade.",
+]
+
+
+class HideNarrationTest(unittest.TestCase):
+    def shown(self, delta: str, **extra) -> str:
+        event = {"hook_event_name": "MessageDisplay", "delta": delta, "index": 0, "final": True, **extra}
+        result = subprocess.run([sys.executable, "-I", str(SCRIPT)], input=json.dumps(event),
+                                capture_output=True, text=True, check=True)
+        if not result.stdout.strip():
+            return delta  # sem saída o Claude Code exibe o original
+        output = json.loads(result.stdout)["hookSpecificOutput"]
+        self.assertEqual(output["hookEventName"], "MessageDisplay")
+        return output["displayContent"]
+
+    def test_hides_pure_narration(self):
+        for sentence in NARRATION:
+            with self.subTest(sentence=sentence):
+                self.assertEqual(self.shown(sentence), "…")  # some o texto, fica o sinal de que houve fala
+
+    def test_keeps_anything_the_reader_may_need(self):
+        for sentence in FACTS:
+            with self.subTest(sentence=sentence):
+                self.assertEqual(self.shown(sentence), sentence)
+
+    def test_keeps_the_fact_beside_the_narration(self):
+        self.assertEqual(self.shown("O README tem 403 linhas. Vou ler o GOALS agora."), "O README tem 403 linhas.")
+
+    def test_leaves_long_messages_whole(self):
+        # Resposta final é longa: esconder frase dela perderia compromisso ou próximo passo.
+        answer = "O leitor novo está pronto. " + "Cada caso foi conferido no ambiente de teste. " * 8 + "Vou ler o GOALS."
+        self.assertEqual(self.shown(answer), answer)
+
+    def test_leaves_streamed_batches_whole(self):
+        # No terminal uma mensagem longa chega em lotes; um lote isolado não diz o tamanho dela.
+        self.assertEqual(self.shown("Vou ler o GOALS.\n", final=False), "Vou ler o GOALS.\n")
+        self.assertEqual(self.shown("Vou ler o GOALS.", index=1), "Vou ler o GOALS.")
+
+    def test_leaves_structured_text_whole(self):
+        for text in ("- Vou ler o GOALS.", "| Vou ler | o GOALS. |", "```\nVou ler.\n```", "> Vou ler o GOALS."):
+            with self.subTest(text=text):
+                self.assertEqual(self.shown(text), text)
+
+    def test_bad_input_shows_the_original(self):
+        result = subprocess.run([sys.executable, "-I", str(SCRIPT)], input="not json", capture_output=True, text=True)
+        self.assertEqual((result.returncode, result.stdout), (0, ""))
+
+    def test_plugin_ships_one_display_hook_and_no_log(self):
+        manifest = json.loads((PLUGIN_DIR / ".claude-plugin" / "plugin.json").read_text())
+        self.assertEqual(manifest["name"], "hide-narration")
+        self.assertTrue((PLUGIN_DIR / "LICENSE").is_file())
+        config = json.loads((SCRIPT.parent / "hooks.json").read_text())["hooks"]
+        self.assertEqual(list(config), ["MessageDisplay"])
+        hook = config["MessageDisplay"][0]["hooks"][0]
+        self.assertEqual(hook["command"], 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/hide-narration.sh"')
+        self.assertEqual(hook["timeout"], 5)
+        self.assertNotIn("open(", SCRIPT.read_text())  # o protótipo gravava o texto das mensagens em disco
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -28,7 +28,7 @@ input cost. This stack combines reply layers with a fixed precedence, distinguis
 publishable prose and machine text, and keeps out every hook that re-injects a
 style. The only hooks are two small context hooks (the current time and the
 working environment) and, in optional plugins, one check that parked work gets a
-record and one reminder at the closing card.
+record, one reminder at the closing card, and one display filter.
 
 The research and source evidence live in [DESIGN.md](docs/research/DESIGN.md)
 and [ANALYSIS.md](docs/research/ANALYSIS.md). This repository uses the simpler
@@ -106,6 +106,17 @@ same idea inside the output style had no effect in replays of a real turn; at th
 card it did ([case B16](docs/GOALS.md)). Terminal sessions have no closing card,
 so it never fires there.
 
+The owned, optional **hide-narration** plugin has one `MessageDisplay` hook that
+takes short progress sentences ("Now the tests.", "Vou ler o arquivo.") off the
+screen. Only the display changes: the transcript, verbose mode, and Claude keep
+the original. It leaves alone any sentence with a question, a number, "you", a
+finding, or an outward or destructive action, and any message over 60 words or
+with lists, tables, or code. A message that was all narration shows as `…`.
+Patterns cover Portuguese and English. On 120 real progress messages labeled by
+hand it hid 37% of the narration sentences (75 shown before, 47 after) and 3 of
+197 fact sentences, so install it only if losing a few facts from the screen is
+acceptable. It needs `python3` and shows everything without it.
+
 The owned, optional **stt-repair** plugin
 repairs speech-to-text (dictation) errors from a glossary and asks when a name
 is ambiguous. The owned, optional
@@ -121,6 +132,7 @@ own hand-written style. It is distinct from Rahul's `eli5-ste:eli5` recipe.
 | `stt-repair` | `stt-repair` | 1 |
 | `project-todo` |  | 0 |
 | `plan-change-reminder` |  | 0 |
+| `hide-narration` |  | 0 |
 | `caveman` | `caveman` | 1 |
 | `i-have-adhd` | `i-have-adhd` | 1 |
 | `humanizer` | `humanizer` | 1 |
@@ -146,6 +158,7 @@ how Claude Code communicates or writes. Add only the ones you want:
 /plugin install communication-router@communication-stack
 /plugin install stt-repair@communication-stack
 /plugin install plan-change-reminder@communication-stack
+/plugin install hide-narration@communication-stack
 /plugin install project-todo@communication-stack
 /plugin install caveman@communication-stack
 /plugin install i-have-adhd@communication-stack
@@ -330,7 +343,7 @@ for the full 44-conflict register.
   The two context hooks above add facts the model cannot see, not style; the
   optional project-todo hooks only show the to-do file and enforce a Stack
   Focus rule; the optional plan-change reminder is one measured check at the
-  closing card.
+  closing card; the optional hide-narration filter changes only the screen.
 
 ## Keeping up with upstream
 

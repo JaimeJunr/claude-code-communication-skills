@@ -28,8 +28,8 @@ acrescenta instruções concorrentes e custo de contexto. A stack escolhe uma
 receita por tarefa, separa conversa, prosa publicável e texto de máquina, e não
 inclui hook que reinjete estilo. Os únicos hooks são dois hooks pequenos de
 contexto (a hora atual e o ambiente de trabalho) e, em plugins opcionais, o
-to-do do projeto, uma checagem de que trabalho adiado ganhou registro e um
-lembrete no cartão de fechamento.
+to-do do projeto, uma checagem de que trabalho adiado ganhou registro, um
+lembrete no cartão de fechamento e um filtro de exibição.
 
 A pesquisa está em [DESIGN.md](docs/research/DESIGN.md) e
 [ANALYSIS.md](docs/research/ANALYSIS.md). O layout segue o marketplace frontend
@@ -109,6 +109,17 @@ por mudança. A mesma ideia dentro do estilo de saída não surtiu efeito em
 replays de um turno real; no cartão, sim ([caso B16](docs/GOALS.md)). Sessão de
 terminal não tem cartão de fechamento, então lá ele nunca dispara.
 
+O plugin opcional **hide-narration** tem um hook `MessageDisplay` que tira da
+tela frases curtas de andamento ("Agora o teste.", "Vou ler o arquivo."). Só a
+exibição muda: a transcrição, o modo verbose e o Claude ficam com o original.
+Ele não mexe em frase com pergunta, número, "você", achado ou ação para fora ou
+destrutiva, nem em mensagem com mais de 60 palavras ou com lista, tabela ou
+código. Mensagem que era só narração aparece como `…`. Os padrões cobrem
+português e inglês. Em 120 mensagens reais de andamento rotuladas à mão, ele
+escondeu 37% das frases de narração (75 na tela antes, 47 depois) e 3 de 197
+frases com fato: instale só se perder alguns fatos da tela for aceitável.
+Precisa de `python3` e, sem ele, mostra tudo.
+
 O plugin opcional **stt-repair** corrige erros de fala para texto (ditado) a
 partir de um glossário e pergunta quando um nome fica ambíguo. O plugin opcional
 **communication-router** guarda o roteador, a precedência e os
@@ -123,6 +134,7 @@ receita `eli5-ste:eli5` de Rahul.
 | `stt-repair` | `stt-repair` | 1 |
 | `project-todo` |  | 0 |
 | `plan-change-reminder` |  | 0 |
+| `hide-narration` |  | 0 |
 | `caveman` | `caveman` | 1 |
 | `i-have-adhd` | `i-have-adhd` | 1 |
 | `humanizer` | `humanizer` | 1 |
@@ -148,6 +160,7 @@ melhora a comunicação ou a escrita do Claude Code. Instale só os que quiser:
 /plugin install communication-router@communication-stack
 /plugin install stt-repair@communication-stack
 /plugin install plan-change-reminder@communication-stack
+/plugin install hide-narration@communication-stack
 /plugin install project-todo@communication-stack
 /plugin install caveman@communication-stack
 /plugin install i-have-adhd@communication-stack
@@ -329,7 +342,8 @@ e o [registro dos 44 conflitos](docs/research/DESIGN.md#complete-register-of-all
   então reinjetá-lo só duplica. Os dois hooks de contexto acima trazem fatos que
   o modelo não vê, não estilo; os hooks opcionais do project-todo só mostram o
   to-do e fazem valer uma regra do Stack Focus; o lembrete opcional é uma
-  checagem medida no cartão de fechamento.
+  checagem medida no cartão de fechamento; o filtro opcional hide-narration muda
+  só a tela.
 
 ## Sincronização
 

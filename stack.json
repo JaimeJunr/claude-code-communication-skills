@@ -6,7 +6,7 @@
       "name": "Jaime Basso",
       "url": "https://github.com/JaimeJunr"
     },
-    "description": "Objective, short, clear communication for Claude Code: one output style, optional skill plugins, explicit conflict rulings, and two context hooks (time and environment), an optional project to-do with a deferred-work check, and an optional plan-change reminder; no style re-injection.",
+    "description": "Objective, short, clear communication for Claude Code: one output style, optional skill plugins, explicit conflict rulings, and two context hooks (time and environment), an optional project to-do with a deferred-work check, an optional plan-change reminder, and an optional display filter for progress narration; no style re-injection.",
     "repository": "https://github.com/JaimeJunr/claude-code-communication-skills"
   },
   "sources": [
@@ -598,6 +598,11 @@
     {
       "plugin": "plan-change-reminder",
       "description": "Optional desktop-app reminder: at the closing card, ask Claude to say what differs from the plan you approved.",
+      "category": "productivity"
+    },
+    {
+      "plugin": "hide-narration",
+      "description": "Optional display filter: hides short \"I will check…\" progress sentences from the screen. The transcript and Claude keep the original.",
       "category": "productivity"
     }
   ]

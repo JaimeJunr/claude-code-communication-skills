@@ -66,7 +66,8 @@ provenance comment, and preserves the upstream grants listed in `stack.json`
 adaptations. Do not add hooks or modify user settings during sync. The only hooks are the
 two context hooks in `plugins/communication-stack/hooks/` (time and
 environment); `tests/test_stack.py` fails on any other hook. Behavior hooks go in
-their own optional plugin (`project-todo`, `plan-change-reminder`), and a new
+their own optional plugin (`project-todo`, `plan-change-reminder`,
+`hide-narration`), and a new
 reminder needs a measured gain that the style text alone did not give.
 
 `scripts/token_budget.py` uses tiktoken `o200k_base`: 8,000 tokens per local

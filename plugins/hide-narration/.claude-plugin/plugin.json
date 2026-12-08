@@ -1,0 +1,17 @@
+{
+  "name": "hide-narration",
+  "description": "Optional display filter: hides short \"I will check…\" progress sentences from the screen. The transcript and Claude keep the original.",
+  "author": {
+    "name": "Jaime Basso",
+    "url": "https://github.com/JaimeJunr"
+  },
+  "homepage": "https://github.com/JaimeJunr/claude-code-communication-skills",
+  "repository": "https://github.com/JaimeJunr/claude-code-communication-skills",
+  "license": "MIT",
+  "keywords": [
+    "narration",
+    "display",
+    "hooks",
+    "claude-code"
+  ]
+}
