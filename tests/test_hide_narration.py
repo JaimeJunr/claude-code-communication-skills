@@ -15,18 +15,16 @@ NARRATION = [
     "Vou ler o arquivo de configuração agora.",
     "Agora o teste.",
     "Agora as correções no leitor.",
-    "Agora faço a segunda parte.",
     "Confiro o resultado no navegador.",
-    "Rodo a suíte antes de seguir.",
+    "Vou rodar a suíte.",
     "Estou lendo o histórico da rotina.",
     "Lendo o código do leitor.",
-    "Enquanto o build roda, preparo o changelog.",
-    "Antes de implementar, procuro um utilitário pronto.",
     "Escrevo o teste primeiro.",
-    "Aguardo o revisor.",
+    "Vou conferir o log:",
     "Now I'll read the spec.",
     "Let me check the logs.",
     "Next, the manual sync.",
+    "Vou ler o leitor. Agora o teste.",
 ]
 FACTS = [
     "Estou parado esperando você.",                  # estado que depende do usuário
@@ -53,6 +51,18 @@ FACTS = [
     "Estou conferindo e depois fecho o ticket.",
     "Commito e empurro.",
     "Aplicando de verdade.",
+    "Vou ler o cache que já está em memória.",       # oração com "que" costuma carregar o achado
+    "Agora estou escondendo o atalho que o app recria.",
+    "Vou ligá-los ao registro antigo.",
+    "Aguardo o revisor.",                            # espera é estado, não próximo passo
+    "Confiro o resultado e apago a cópia.",          # segunda ação na mesma frase
+    "Vou ler o config.yml.",                         # nome de arquivo
+    "Agora implemento o `normalizador`.",
+    "Vou conferir na Hetzner.",                      # nome próprio
+    "Rodo a suíte antes de seguir.",
+    "Enquanto o build roda, preparo o changelog.",
+    "Agora o teste passa.",                          # "agora" + nome + verbo é resultado
+    "Now the build works.",
 ]
 
 
@@ -77,8 +87,9 @@ class HideNarrationTest(unittest.TestCase):
             with self.subTest(sentence=sentence):
                 self.assertEqual(self.shown(sentence), sentence)
 
-    def test_keeps_the_fact_beside_the_narration(self):
-        self.assertEqual(self.shown("O README tem 403 linhas. Vou ler o GOALS agora."), "O README tem 403 linhas.")
+    def test_hides_only_the_announcement_beside_a_fact(self):
+        self.assertEqual(self.shown("A suíte passou. Vou ler o guia."), "A suíte passou.")
+        self.assertEqual(self.shown("Vou ler o guia.\nA suíte passou."), "A suíte passou.")
 
     def test_leaves_long_messages_whole(self):
         # Resposta final é longa: esconder frase dela perderia compromisso ou próximo passo.

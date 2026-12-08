@@ -1,66 +1,69 @@
-"""Hook MessageDisplay: tira da tela frases que só anunciam o que o agente vai fazer.
+"""Hook MessageDisplay: tira da tela a frase que só anuncia o próximo passo do agente.
 
 Muda só o que é exibido; a transcrição e o contexto do modelo ficam com o original.
-O hook não sabe se a mensagem é andamento ou resposta final, então na dúvida mantém o texto:
-esconder um fato custa mais que deixar uma narração.
+O hook não sabe se a mensagem é andamento ou resposta final, então só esconde frase que é anúncio
+curto de leitura, checagem, teste ou escrita, em mensagem curta. Na dúvida, mostra.
 """
 import json
 import re
 import sys
 
 # Acima disso a mensagem tende a ser resposta final, onde um "vou…" é compromisso com o leitor.
-MAX_WORDS = 60
-MAX_SENTENCE_WORDS = 25
+MAX_MESSAGE_WORDS = 60
+MAX_SENTENCE_WORDS = 14
 
-# Primeira pessoa no presente: o agente falando do próprio próximo passo.
-ACTION = (r"(?:vou|vamos|confiro|rodo|leio|vejo|verifico|procuro|tento|come[çc]o|sigo|checo|busco|escrevo|corrijo|"
-          r"fa[çc]o|aguardo|espero|atualizo|ajusto|aplico|repito|refa[çc]o|acrescento|implemento|testo|troco|commito|"
-          r"registro|reviso|monto|deixa eu)")
-NARRATION = re.compile(
-    # "Agora" só conta antes de ação própria ou de um rótulo curto ("Agora o teste."): com verbo em
-    # terceira pessoa ("Agora eles estão no ticket") é um achado.
-    rf"^(?:agora (?:{ACTION}\b|estou \w+ndo\b|(?:o|a|os|as)(?: [\w`./-]+){{1,3}}[.:]?$)|"
-    r"enquanto\b|em seguida\b|antes de\b|"
-    rf"(?:depois,? )?{ACTION}\b|"
-    r"estou \w+(?:ando|endo|indo)\b|ainda \w+(?:ando|endo|indo)\b|"
-    r"(?:lendo|conferindo|rodando|verificando|procurando|checando|abrindo|olhando|analisando|buscando|"
-    r"escrevendo|implementando|aplicando|commitando|restaurando|vinculando|auditando|mapeando)\b|"
-    r"(?:now,|next,|(?:let me|now i|now the|i'll|i will|i'm going to|checking|reading|running|waiting)\b))",
+# Lista do que pode sumir, não do que deve ficar: verbo fora dela mantém a frase.
+OPENER = re.compile(
+    r"^(?:(?:agora )?(?:vou (?:ler|ver|conferir|verificar|procurar|checar|olhar|buscar|rodar|testar|analisar|"
+    r"investigar|medir|escrever|implementar|montar|revisar)|"
+    r"(?:estou )?(?:lendo|conferindo|verificando|procurando|checando|olhando|analisando|buscando|rodando|testando)|"
+    r"leio|vejo|confiro|verifico|procuro|checo|olho|busco|rodo|testo|analiso|investigo|escrevo|implemento|reviso)\b|"
+    r"(?:now,? )?(?:let me|i'll|i will|i'm going to) (?:read|check|look|run|search|verify|inspect|test)\b|"
+    r"(?:reading|checking|running|looking)\b)",
     re.IGNORECASE,
 )
-# Qualquer um destes mantém a frase: pergunta, o leitor, efeito externo ou destrutivo, ou um achado.
-KEEP = re.compile(
-    r"\?|\d|"
-    r"\b(?:empurr\w+|de verdade|(?:fech|lig)\w+ .*tickets?)\b|"
-    r":\s+(?:\S+\s+){2}\S|"                       # dois-pontos seguido de explicação
-    r"\b(?:abr\w+ (?:o |um )?(?:pr|ticket)|mov[oe]\w*|salv\w+)\b|"
-    r"\b(?:voc[êe]|te|seu|sua|seus|suas|you|your|"
-    r"apag\w+|remov\w+|delet\w+|limp[oa]\w*|merge\w*|mergei\w*|push\w*|deploy\w*|disparo|publi[cq]\w+|envi\w+|"
-    r"mand\w+ (?:o |um |a )?(?:e-?mail|mensagem|recado)|posto|postar|crio|criar|ligo|desligo|reinicio|"
-    r"produ[çc][ãa]o|prod|send\w*|delet\w+|remov\w+|merg\w+|"
-    r"porque|mas|por[ée]m|ent[ãa]o|s[óo] que|j[áa] que|n[ãa]o|nenhum\w*|sem|falh\w+|erro\w*|errei|quebr\w+|"
-    r"bloque\w+|travou|recus\w+|parad[oa]|autoriza\w+|aprova\w+|because|but|fail\w*|error\w*|block\w*|approv\w+)\b",
+# "Agora o teste." é rótulo do próximo passo; "Agora o teste passa." é resultado. Por isso o rótulo é
+# fechado: artigo, um nome e no máximo um complemento com preposição, sem espaço para verbo.
+LABEL = re.compile(
+    r"^(?:agora (?:o|a|os|as) \w+(?: (?:de|do|da|dos|das|no|na|nos|nas|em|para|com)(?: (?:o|a|os|as))? \w+)?|"
+    r"next, the \w+(?: \w+)?)$",
+    re.IGNORECASE,
+)
+# Número, nome de arquivo ou de código, pergunta, vírgula ou dois-pontos no meio: há mais que um anúncio.
+DETAIL = re.compile(r"[\d`\"*_/\\#@()\[\]{}<>=;?!,]|[.:](?=\S)|:\s| [-—–] ")
+# Achado, ressalva, segunda ação, o leitor, ou efeito externo e destrutivo.
+CAVEAT = re.compile(
+    r"\b(?:e|ou|que|se|mas|porque|pois|então|antes|depois|enquanto|não|nenhum\w*|nada|sem|só|apenas|já|ainda|"
+    r"de verdade|você|te|seu|sua|seus|suas|and|but|because|not|your|you|"
+    r"apag\w+|remov\w+|delet\w+|limp\w+|merge\w*|push\w*|deploy\w*|publi\w+|envi\w+|mand\w+|instal\w+|commit\w*|"
+    r"ticket\w*|mensag\w+|e-?mail\w*|produção|prod|falh\w+|erro\w*|quebr\w+|bloque\w+|trav\w+|parad\w+|"
+    r"autoriz\w+|aprov\w+|fail\w*|error\w*|send\w*)\b",
     re.IGNORECASE,
 )
 STRUCTURED = re.compile(r"^\s*(?:[-*+>|#]|\d+[.)]\s|```)", re.MULTILINE)
 SENTENCE = re.compile(r"(?<=[.!?])\s+")
 
 
-def is_narration(sentence: str) -> bool:
-    text = sentence.strip()
-    return bool(NARRATION.match(text)) and not KEEP.search(text) and len(text.split()) <= MAX_SENTENCE_WORDS
+def is_announcement(sentence: str) -> bool:
+    text = sentence.strip().rstrip(".:…")
+    opener = LABEL.match(text) or OPENER.match(text)
+    if not opener or len(text.split()) > MAX_SENTENCE_WORDS or CAVEAT.search(text):
+        return False
+    rest = text[opener.end():]
+    # Maiúscula depois da abertura é nome próprio ou sigla: informa de quê se trata.
+    return not DETAIL.search(rest) and not any(c.isupper() for c in rest)
 
 
 def keep_line(line: str) -> str:
     body = line.rstrip("\n")
     if not body.strip():
         return line
-    kept = [s for s in SENTENCE.split(body) if not is_narration(s)]
+    kept = [s for s in SENTENCE.split(body) if not is_announcement(s)]
     return " ".join(kept) + line[len(body):] if kept else ""
 
 
 def visible_text(message: str) -> str:
-    if len(message.split()) > MAX_WORDS or STRUCTURED.search(message):
+    if len(message.split()) > MAX_MESSAGE_WORDS or STRUCTURED.search(message):
         return message
     shown = "".join(keep_line(line) for line in message.splitlines(keepends=True))
     # Mensagem inteira escondida vira "…": sem nada na tela, um turno que acabou parece travado.

@@ -107,15 +107,17 @@ card it did ([case B16](docs/GOALS.md)). Terminal sessions have no closing card,
 so it never fires there.
 
 The owned, optional **hide-narration** plugin has one `MessageDisplay` hook that
-takes short progress sentences ("Now the tests.", "Vou ler o arquivo.") off the
+takes pure next-step announcements ("Now the tests.", "Vou ler o log.") off the
 screen. Only the display changes: the transcript, verbose mode, and Claude keep
-the original. It leaves alone any sentence with a question, a number, "you", a
-finding, or an outward or destructive action, and any message over 60 words or
-with lists, tables, or code. A message that was all narration shows as `…`.
-Patterns cover Portuguese and English. On 120 real progress messages labeled by
-hand it hid 37% of the narration sentences (75 shown before, 47 after) and 3 of
-197 fact sentences, so install it only if losing a few facts from the screen is
-acceptable. It needs `python3` and shows everything without it.
+the original. It hides a sentence only when it announces reading, checking,
+testing, or writing and carries nothing else: no number, file or proper name,
+second action, caveat, question, or "you". Messages over 60 words or with lists,
+tables, or code are left whole, and a message that was all announcement shows as
+`…`. The hook cannot tell progress text from a final answer; in 2,000 real final
+answers it changed 1. Patterns cover Portuguese and English. It is deliberately
+timid: on 160 real progress messages labeled by hand it hid 14 of 116 narration
+sentences and none of 300 fact sentences, about 1% of the progress words on
+screen. It needs `python3` and shows everything without it.
 
 The owned, optional **stt-repair** plugin
 repairs speech-to-text (dictation) errors from a glossary and asks when a name

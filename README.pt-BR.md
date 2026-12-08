@@ -110,14 +110,16 @@ replays de um turno real; no cartão, sim ([caso B16](docs/GOALS.md)). Sessão d
 terminal não tem cartão de fechamento, então lá ele nunca dispara.
 
 O plugin opcional **hide-narration** tem um hook `MessageDisplay` que tira da
-tela frases curtas de andamento ("Agora o teste.", "Vou ler o arquivo."). Só a
+tela o anúncio puro do próximo passo ("Agora o teste.", "Vou ler o log."). Só a
 exibição muda: a transcrição, o modo verbose e o Claude ficam com o original.
-Ele não mexe em frase com pergunta, número, "você", achado ou ação para fora ou
-destrutiva, nem em mensagem com mais de 60 palavras ou com lista, tabela ou
-código. Mensagem que era só narração aparece como `…`. Os padrões cobrem
-português e inglês. Em 120 mensagens reais de andamento rotuladas à mão, ele
-escondeu 37% das frases de narração (75 na tela antes, 47 depois) e 3 de 197
-frases com fato: instale só se perder alguns fatos da tela for aceitável.
+Ele só esconde frase que anuncia leitura, checagem, teste ou escrita e não traz
+mais nada: nem número, nome de arquivo ou nome próprio, segunda ação, ressalva,
+pergunta ou "você". Mensagem com mais de 60 palavras ou com lista, tabela ou
+código fica inteira, e mensagem que era só anúncio aparece como `…`. O hook não
+distingue andamento de resposta final; em 2.000 respostas finais reais ele mudou
+1. Os padrões cobrem português e inglês. É tímido de propósito: em 160 mensagens
+reais de andamento rotuladas à mão, escondeu 14 de 116 frases de narração e
+nenhuma das 300 frases com fato, cerca de 1% das palavras de andamento na tela.
 Precisa de `python3` e, sem ele, mostra tudo.
 
 O plugin opcional **stt-repair** corrige erros de fala para texto (ditado) a
