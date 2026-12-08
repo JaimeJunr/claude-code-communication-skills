@@ -41,7 +41,9 @@ CAVEAT = re.compile(
     re.IGNORECASE,
 )
 STRUCTURED = re.compile(r"^\s*(?:[-*+>|#]|\d+[.)]\s|```)", re.MULTILINE)
-SENTENCE = re.compile(r"(?<=[.!?])\s+")
+# O grupo devolve o separador original; o lookahead (crases pares à frente) impede cortar dentro de
+# código inline, onde um ponto não é fim de frase.
+SENTENCE = re.compile(r"((?<=[.!?])\s+)(?=(?:[^`]*`[^`]*`)*[^`]*$)")
 
 
 def is_announcement(sentence: str) -> bool:
@@ -58,8 +60,14 @@ def keep_line(line: str) -> str:
     body = line.rstrip("\n")
     if not body.strip():
         return line
-    kept = [s for s in SENTENCE.split(body) if not is_announcement(s)]
-    return " ".join(kept) + line[len(body):] if kept else ""
+    parts = SENTENCE.split(body)
+    if not any(map(is_announcement, parts[::2])):
+        return line
+    kept = ""
+    for i in range(0, len(parts), 2):
+        if not is_announcement(parts[i]):
+            kept += (parts[i - 1] if kept else "") + parts[i]
+    return kept + line[len(body):] if kept else ""
 
 
 def visible_text(message: str) -> str:

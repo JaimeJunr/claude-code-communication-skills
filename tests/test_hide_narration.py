@@ -63,6 +63,8 @@ FACTS = [
     "Enquanto o build roda, preparo o changelog.",
     "Agora o teste passa.",                          # "agora" + nome + verbo é resultado
     "Now the build works.",
+    "I will open a PR.",
+    "I'll publish the package.",
 ]
 
 
@@ -90,6 +92,13 @@ class HideNarrationTest(unittest.TestCase):
     def test_hides_only_the_announcement_beside_a_fact(self):
         self.assertEqual(self.shown("A suíte passou. Vou ler o guia."), "A suíte passou.")
         self.assertEqual(self.shown("Vou ler o guia.\nA suíte passou."), "A suíte passou.")
+
+    def test_never_rewrites_text_it_keeps(self):
+        # Comando copiado da tela não pode mudar: nem espaço, nem trecho dentro de código inline.
+        for text in ("Use `sed 's/a.  b/x/'`.", "O alias é `a. Vou ler. b`.", "Pronto.  Feito."):
+            with self.subTest(text=text):
+                self.assertEqual(self.shown(text), text)
+        self.assertEqual(self.shown("Pronto.  Feito. Vou ler o log."), "Pronto.  Feito.")
 
     def test_leaves_long_messages_whole(self):
         # Resposta final é longa: esconder frase dela perderia compromisso ou próximo passo.
