@@ -115,7 +115,7 @@ second action, caveat, question, or "you". Messages over 60 words or with lists,
 tables, or code are left whole, and a message that was all announcement shows as
 `…`. The hook cannot tell progress text from a final answer; in 2,000 real final
 answers it changed 1. Patterns cover Portuguese and English. It is deliberately
-timid: on 160 real progress messages labeled by hand it hid 14 of 116 narration
+timid: on 160 real progress messages labeled by hand it hid 13 of 116 narration
 sentences and none of 300 fact sentences, about 1% of the progress words on
 screen. It needs `python3` and shows everything without it.
 

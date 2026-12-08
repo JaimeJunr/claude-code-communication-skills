@@ -65,6 +65,10 @@ FACTS = [
     "Now the build works.",
     "I will open a PR.",
     "I'll publish the package.",
+    "Agora o teste no Windows.",                     # o rótulo também não pode trazer nome
+    "Next, the 51 tests.",
+    "I'll run the tests if approved.",
+    "I'll check the logs without changing anything.",
 ]
 
 
@@ -111,7 +115,7 @@ class HideNarrationTest(unittest.TestCase):
         self.assertEqual(self.shown("Vou ler o GOALS.", index=1), "Vou ler o GOALS.")
 
     def test_leaves_structured_text_whole(self):
-        for text in ("- Vou ler o GOALS.", "| Vou ler | o GOALS. |", "```\nVou ler.\n```", "> Vou ler o GOALS."):
+        for text in ("- Vou ler o GOALS.", "| Vou ler | o GOALS. |", "```\nVou ler.\n```", "> Vou ler o GOALS.", "~~~text\nVou ler o log.\n~~~", "    reading\n", "\treading"):
             with self.subTest(text=text):
                 self.assertEqual(self.shown(text), text)
 

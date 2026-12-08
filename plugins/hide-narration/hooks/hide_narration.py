@@ -25,8 +25,8 @@ OPENER = re.compile(
 # "Agora o teste." é rótulo do próximo passo; "Agora o teste passa." é resultado. Por isso o rótulo é
 # fechado: artigo, um nome e no máximo um complemento com preposição, sem espaço para verbo.
 LABEL = re.compile(
-    r"^(?:agora (?:o|a|os|as) \w+(?: (?:de|do|da|dos|das|no|na|nos|nas|em|para|com)(?: (?:o|a|os|as))? \w+)?|"
-    r"next, the \w+(?: \w+)?)$",
+    r"^(?:(?P<agora>agora (?:o|a|os|as) )\w+(?: (?:de|do|da|dos|das|no|na|nos|nas|em|para|com)(?: (?:o|a|os|as))? \w+)?|"
+    r"(?P<next>next, the )\w+(?: \w+)?)$",
     re.IGNORECASE,
 )
 # Número, nome de arquivo ou de código, pergunta, vírgula ou dois-pontos no meio: há mais que um anúncio.
@@ -34,13 +34,13 @@ DETAIL = re.compile(r"[\d`\"*_/\\#@()\[\]{}<>=;?!,]|[.:](?=\S)|:\s| [-—–] ")
 # Achado, ressalva, segunda ação, o leitor, ou efeito externo e destrutivo.
 CAVEAT = re.compile(
     r"\b(?:e|ou|que|se|mas|porque|pois|então|antes|depois|enquanto|não|nenhum\w*|nada|sem|só|apenas|já|ainda|"
-    r"de verdade|você|te|seu|sua|seus|suas|and|but|because|not|your|you|"
+    r"de verdade|você|te|seu|sua|seus|suas|and|but|because|not|your|you|if|unless|before|after|without|while|until|when|then|only|never|"
     r"apag\w+|remov\w+|delet\w+|limp\w+|merge\w*|push\w*|deploy\w*|publi\w+|envi\w+|mand\w+|instal\w+|commit\w*|"
     r"ticket\w*|mensag\w+|e-?mail\w*|produção|prod|falh\w+|erro\w*|quebr\w+|bloque\w+|trav\w+|parad\w+|"
     r"autoriz\w+|aprov\w+|fail\w*|error\w*|send\w*)\b",
     re.IGNORECASE,
 )
-STRUCTURED = re.compile(r"^\s*(?:[-*+>|#]|\d+[.)]\s|```)", re.MULTILINE)
+STRUCTURED = re.compile(r"^(?: {4}|\t)|^\s*(?:[-*+>|#]|\d+[.)]\s|```|~~~)", re.MULTILINE)
 # O grupo devolve o separador original; o lookahead (crases pares à frente) impede cortar dentro de
 # código inline, onde um ponto não é fim de frase.
 SENTENCE = re.compile(r"((?<=[.!?])\s+)(?=(?:[^`]*`[^`]*`)*[^`]*$)")
@@ -48,10 +48,12 @@ SENTENCE = re.compile(r"((?<=[.!?])\s+)(?=(?:[^`]*`[^`]*`)*[^`]*$)")
 
 def is_announcement(sentence: str) -> bool:
     text = sentence.strip().rstrip(".:…")
-    opener = LABEL.match(text) or OPENER.match(text)
+    label = LABEL.match(text)
+    opener = label or OPENER.match(text)
     if not opener or len(text.split()) > MAX_SENTENCE_WORDS or CAVEAT.search(text):
         return False
-    rest = text[opener.end():]
+    # No rótulo só a introdução é fixa; o resto passa pelas mesmas checagens.
+    rest = text[label.end(label.lastgroup) if label else opener.end():]
     # Maiúscula depois da abertura é nome próprio ou sigla: informa de quê se trata.
     return not DETAIL.search(rest) and not any(c.isupper() for c in rest)
 

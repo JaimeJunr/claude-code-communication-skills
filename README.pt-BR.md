@@ -118,7 +118,7 @@ pergunta ou "você". Mensagem com mais de 60 palavras ou com lista, tabela ou
 código fica inteira, e mensagem que era só anúncio aparece como `…`. O hook não
 distingue andamento de resposta final; em 2.000 respostas finais reais ele mudou
 1. Os padrões cobrem português e inglês. É tímido de propósito: em 160 mensagens
-reais de andamento rotuladas à mão, escondeu 14 de 116 frases de narração e
+reais de andamento rotuladas à mão, escondeu 13 de 116 frases de narração e
 nenhuma das 300 frases com fato, cerca de 1% das palavras de andamento na tela.
 Precisa de `python3` e, sem ele, mostra tudo.
 
