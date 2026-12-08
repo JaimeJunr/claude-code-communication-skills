@@ -193,6 +193,27 @@ claude plugin list
 
 Abra uma sessão nova depois da instalação.
 
+### Recomendado: mostrar só a resposta final
+
+O Claude escreve texto de andamento entre as ferramentas ("Agora vou conferir os
+testes"). Nenhum estilo de saída impede isso de forma confiável, mas dá para
+esconder. No app desktop, abra o menu da sessão ao lado do título, escolha
+**Visualização de transcrição**, depois **Foco**, e use **Tornar Foco o padrão**.
+
+| Visualização | O que aparece |
+|---|---|
+| Normal | O texto do Claude, inclusive o de andamento; ferramentas resumidas |
+| Foco | Só a mensagem final de cada turno |
+| Raciocínio | O Normal mais o raciocínio do Claude |
+| Detalhado | Cada chamada de ferramenta e cada passo, mais o raciocínio |
+
+Use Foco no dia a dia e troque para Detalhado quando algo der errado e você
+quiser ver o que rodou. No terminal, `/focus` faz o mesmo (precisa de renderização
+em tela cheia), e `"viewMode": "focus"` nas configurações já abre assim. O Foco
+foi visto no app desktop para Linux em 2026-12-08; a
+[documentação do app](https://code.claude.com/docs/en/desktop#switch-view-modes)
+lista só as outras três, então a sua versão pode ser diferente.
+
 ## Escolher um estilo
 
 Estilos de plugin levam o nome do plugin na frente: escolha como
