@@ -193,6 +193,27 @@ claude plugin list
 
 Start a new session after installation.
 
+### Recommended: show only the final answer
+
+Claude writes progress text between tool calls ("Now I'll check the tests"). No
+output style stops it reliably, but you can hide it. In the desktop app, open the
+session menu beside the session title, choose **Transcript view**, then **Focus**,
+and use the option to make Focus the default.
+
+| View | What you see |
+|---|---|
+| Normal | Claude's text, including progress text; tool calls collapsed into summaries |
+| Focus | Only the final message of each turn |
+| Thinking | Normal, plus Claude's thinking |
+| Verbose | Every tool call and step, plus thinking |
+
+Use Focus day to day, and switch to Verbose when something goes wrong and you
+want to see what ran. In the terminal, `/focus` does the same (it needs
+fullscreen rendering), and `"viewMode": "focus"` in settings makes it the start
+view. Focus was seen in the desktop app on Linux on 2026-12-08; the
+[desktop docs](https://code.claude.com/docs/en/desktop#switch-view-modes) list only
+the other three, so your version may differ.
+
 ## Pick one output style
 
 Plugin styles are namespaced by plugin name: select them as
