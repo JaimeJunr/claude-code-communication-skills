@@ -60,7 +60,7 @@ class StackContractTest(unittest.TestCase):
         self.assertEqual({path.name for path in plugins}, PLUGIN_NAMES,
                          f"scanned {len(plugins)} plugin directories; expected 9")
         # Hooks de estilo dos upstreams (caveman, ADHD...) reinjetariam o output style; só o
-        # communication-stack pode ter hook, e só os de contexto e o de trabalho adiado (testados abaixo).
+        # communication-stack pode ter hook, e só os de contexto, o do plano mudado e o de trabalho adiado (testados abaixo).
         for plugin in plugins:
             with self.subTest(plugin=plugin.name):
                 hooks = [path for path in plugin.rglob("*") if path.is_dir() and path.name == "hooks"]
@@ -70,17 +70,31 @@ class StackContractTest(unittest.TestCase):
                 self.assertTrue(manifest.is_file(), f"{manifest}: missing manifest")
                 self.assertNotIn("hooks", json.loads(manifest.read_text()))
 
-    def test_stack_ships_only_the_context_hooks(self):
+    def test_stack_ships_only_the_context_and_plan_change_hooks(self):
         hooks_dir = ROOT / "plugins" / "communication-stack" / "hooks"
         self.assertEqual(sorted(path.name for path in hooks_dir.iterdir()),
-                         ["hooks.json", "inject-datetime.sh", "inject-environment.sh"])
+                         ["hooks.json", "inject-datetime.sh", "inject-environment.sh", "remind-plan-change.sh"])
         config = json.loads((hooks_dir / "hooks.json").read_text())["hooks"]
         commands = {event: [hook["command"] for entry in entries for hook in entry["hooks"]]
                     for event, entries in config.items()}
         datetime_cmd = 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/inject-datetime.sh"'
         environment_cmd = 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/inject-environment.sh"'
+        reminder_cmd = 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/remind-plan-change.sh"'
         self.assertEqual(commands, {"SessionStart": [environment_cmd],
-                                    "UserPromptSubmit": [datetime_cmd, environment_cmd]})
+                                    "UserPromptSubmit": [datetime_cmd, environment_cmd],
+                                    "PreToolUse": [reminder_cmd]})
+        self.assertEqual([entry["matcher"] for entry in config["PreToolUse"]], ["mcp__ccd_turn__wrap_up"])
+
+    def test_plan_change_hook_reminds_without_deciding_the_permission(self):
+        # Caso B16: o texto no output style deu 0/3; no cartão de fechamento deu 3/3 (2026-12-08).
+        script = ROOT / "plugins" / "communication-stack" / "hooks" / "remind-plan-change.sh"
+        result = subprocess.run(["bash", str(script)], input="{}", capture_output=True, text=True, check=True)
+        output = json.loads(result.stdout)["hookSpecificOutput"]
+        self.assertEqual(sorted(output), ["additionalContext", "hookEventName"])
+        self.assertEqual(output["hookEventName"], "PreToolUse")
+        for phrase in ("compare each step you ran with what they approved", '"Changed the plan:',
+                       "No difference: write nothing about it."):
+            self.assertIn(phrase, output["additionalContext"])
 
     def test_datetime_hook_injects_only_the_current_time(self):
         script = ROOT / "plugins" / "communication-stack" / "hooks" / "inject-datetime.sh"

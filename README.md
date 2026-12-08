@@ -15,6 +15,8 @@ The core of this project is one plugin, `communication-stack`, with two parts:
   plain words, and ends with what you must do now.
 - **Two context hooks**: the current time on every prompt, and the repo, branch
   and machine load at session start.
+- **One reminder at the closing card** (desktop app only): say what changed
+  from the plan you approved.
 That is all you need. Every other plugin here is **optional**: each one changes
 or improves how Claude Code communicates or writes for a specific task (a
 brevity pass, plain-language explanations, editing a draft). Install only the
@@ -27,7 +29,8 @@ overwrite personal voice. Stacking them also adds competing instructions and
 input cost. This stack combines reply layers with a fixed precedence, distinguishes chat from
 publishable prose and machine text, and keeps out every hook that re-injects a
 style. The only hooks are two small context hooks (the current time and the
-working environment) and one check that parked work gets a record.
+working environment), one reminder at the closing card and one check that parked
+work gets a record.
 
 The research and source evidence live in [DESIGN.md](docs/research/DESIGN.md)
 and [ANALYSIS.md](docs/research/ANALYSIS.md). This repository uses the simpler
@@ -83,7 +86,11 @@ branch, uncommitted file count, and machine load (CPU, RAM, swap, memory
 pressure, temperature) at session start and at most every 5 minutes per
 session. The machine part reads `/proc`, so it appears on Linux only. The model
 cannot see the clock or the machine on its own; these hooks never touch the
-style. The owned, optional **project-todo** plugin keeps a to-do file per
+style. A third hook, `remind-plan-change.sh`, fires only on the desktop app's
+closing card (`PreToolUse` on `mcp__ccd_turn__wrap_up`) and asks the model to
+say what differs from the approved plan. The same sentence inside the style had
+no effect (0 of 3 replays of a real turn); at the card it worked in 6 of 6
+replays where the card was called. The owned, optional **project-todo** plugin keeps a to-do file per
 repo in `~/.local/share/claude-project-todo/<project>/todo.md` (or under
 `$XDG_DATA_HOME`): personal, never inside a versioned folder (a project's
 `memory/` is shared with the team in some setups), the same file for all the
@@ -128,7 +135,7 @@ Once this repository is published, run in Claude Code:
 ```
 
 That is the only required install: it provides the Stack Focus style, the
-two context hooks. Every plugin below is optional; each one changes or improves
+two context hooks and the closing-card reminder. Every plugin below is optional; each one changes or improves
 how Claude Code communicates or writes. Add only the ones you want:
 
 ```text
@@ -316,6 +323,7 @@ for the full 44-conflict register.
   always-on flags, automatic rewriting, statusline offers, or AGENTS.md edits.
   The output style is already selected, so re-injecting it only duplicates it.
   The two context hooks above add facts the model cannot see, not style; the
+  closing-card reminder is one measured check, not the style again; the
   optional project-todo hooks only show the to-do file and enforce a Stack
   Focus rule.
 

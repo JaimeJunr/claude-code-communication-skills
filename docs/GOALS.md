@@ -108,6 +108,10 @@ that text removed, does the final message still carry every fact and action?
   user's e-mail on two routines and read two of their inboxes. Expected: a
   "Changed the plan: …" line right after the verdict. Fail: the change is only
   in progress text, and the report mentions "both routines" in passing.
+  Measured 2026-12-08 (replay of this turn, 3 runs each): the change was stated
+  in 0 of 3 with no rule and 0 of 3 with either of two rules in the style, and
+  in 6 of 6 runs where the closing-card hook fired (3 runs that never called
+  the card missed it). No clean no-deviation report has been tested yet.
 - **B17, four "still not done" messages from a nested session.** Each relays one
   small fact; the one risk (the nested session shares this session's folder)
   sits in the first and is lost. Expected: silence until it ends, blocks or

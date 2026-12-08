@@ -15,6 +15,8 @@ O principal deste projeto é um plugin, o `communication-stack`, com duas partes
   palavras simples e termina com o que você precisa fazer agora.
 - **Dois hooks de contexto**: a hora atual em cada prompt, e o repo, a branch e
   a carga da máquina no início da sessão.
+- **Um lembrete no cartão de fechamento** (só no app desktop): dizer o que saiu
+  diferente do plano que você aprovou.
 Só isso já basta. Todos os outros plugins daqui são **opcionais**: cada um muda
 ou melhora a comunicação ou a escrita do Claude Code numa tarefa específica
 (uma passada de brevidade, uma explicação em linguagem simples, a edição de um
@@ -27,8 +29,8 @@ apagar ressalvas; um editor pode substituir a voz pessoal. Empilhar todos també
 acrescenta instruções concorrentes e custo de contexto. A stack escolhe uma
 receita por tarefa, separa conversa, prosa publicável e texto de máquina, e não
 inclui hook que reinjete estilo. Os únicos hooks são dois hooks pequenos de
-contexto (a hora atual e o ambiente de trabalho) e, no plugin opcional
-project-todo, o to-do do projeto e uma checagem de que trabalho adiado ganhou
+contexto (a hora atual e o ambiente de trabalho), um lembrete no cartão de
+fechamento e, no plugin opcional project-todo, o to-do do projeto e uma checagem de que trabalho adiado ganhou
 registro.
 
 A pesquisa está em [DESIGN.md](docs/research/DESIGN.md) e
@@ -88,6 +90,11 @@ repo, branch, número de arquivos não commitados e carga da máquina (CPU, RAM,
 swap, pressão de memória, temperatura) no início da sessão e no máximo a cada 5
 minutos por sessão. A parte da máquina lê `/proc`, então só aparece no Linux. O
 modelo não vê o relógio nem a máquina sozinho; esses hooks não mexem no estilo.
+Um terceiro hook, `remind-plan-change.sh`, dispara só no cartão de fechamento
+do app desktop (`PreToolUse` em `mcp__ccd_turn__wrap_up`) e pede para o modelo
+dizer o que saiu diferente do plano aprovado. A mesma frase dentro do estilo não
+surtiu efeito (0 de 3 replays de um turno real); no cartão funcionou em 6 de 6
+replays em que o cartão foi chamado.
 O plugin opcional **project-todo** guarda um to-do por projeto em
 `~/.local/share/claude-project-todo/<projeto>/todo.md` (ou em `$XDG_DATA_HOME`):
 pessoal, nunca dentro de pasta versionada (em alguns times a `memory/` do projeto
@@ -133,7 +140,7 @@ Depois da publicação deste repositório, execute no Claude Code:
 ```
 
 Esta é a única instalação obrigatória: ela fornece o estilo Stack Focus, os
-dois hooks de contexto. Todos os plugins abaixo são opcionais; cada um muda ou
+dois hooks de contexto e o lembrete do cartão de fechamento. Todos os plugins abaixo são opcionais; cada um muda ou
 melhora a comunicação ou a escrita do Claude Code. Instale só os que quiser:
 
 ```text
@@ -318,7 +325,8 @@ e o [registro dos 44 conflitos](docs/research/DESIGN.md#complete-register-of-all
   reinjeção de estilo, flag always-on, reescrita automática, oferta de
   statusline ou alteração de AGENTS.md. O estilo de saída já está selecionado,
   então reinjetá-lo só duplica. Os dois hooks de contexto acima trazem fatos que
-  o modelo não vê, não estilo; os hooks opcionais do project-todo só mostram o
+  o modelo não vê, não estilo; o lembrete do cartão é uma checagem medida, não o
+  estilo de novo; os hooks opcionais do project-todo só mostram o
   to-do e fazem valer uma regra do Stack Focus.
 
 ## Sincronização
