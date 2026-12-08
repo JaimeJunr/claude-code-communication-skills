@@ -23,7 +23,8 @@ NARRATION = [
     "Vou conferir o log:",
     "Now I'll read the spec.",
     "Let me check the logs.",
-    "Next, the manual sync.",
+    "Next, the sync.",
+    "Checking the logs.",
     "Vou ler o leitor. Agora o teste.",
 ]
 FACTS = [
@@ -67,6 +68,10 @@ FACTS = [
     "I'll publish the package.",
     "Agora o teste no Windows.",                     # o rótulo também não pode trazer nome
     "Next, the 51 tests.",
+    "Next, the server crashes.",                     # sujeito + verbo é resultado
+    "Next, the tests pass.",
+    "Running out of memory.",                        # gerúndio sem objeto é estado
+    "Rodando muito devagar.",
     "I'll run the tests if approved.",
     "I'll check the logs without changing anything.",
 ]

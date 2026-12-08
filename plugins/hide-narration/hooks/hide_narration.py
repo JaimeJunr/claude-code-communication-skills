@@ -16,17 +16,18 @@ MAX_SENTENCE_WORDS = 14
 OPENER = re.compile(
     r"^(?:(?:agora )?(?:vou (?:ler|ver|conferir|verificar|procurar|checar|olhar|buscar|rodar|testar|analisar|"
     r"investigar|medir|escrever|implementar|montar|revisar)|"
-    r"(?:estou )?(?:lendo|conferindo|verificando|procurando|checando|olhando|analisando|buscando|rodando|testando)|"
+    r"(?:estou )?(?:lendo|conferindo|verificando|procurando|checando|olhando|analisando|buscando|rodando|testando)"
+    r"(?=$| (?:o|a|os|as|esse|essa|este|esta|cada)\b)|"
     r"leio|vejo|confiro|verifico|procuro|checo|olho|busco|rodo|testo|analiso|investigo|escrevo|implemento|reviso)\b|"
     r"(?:now,? )?(?:let me|i'll|i will|i'm going to) (?:read|check|look|run|search|verify|inspect|test)\b|"
-    r"(?:reading|checking|running|looking)\b)",
+    r"(?:reading|checking|running|looking (?:at|for|into))(?= (?:the|this|that|these|those)\b))",
     re.IGNORECASE,
 )
 # "Agora o teste." é rótulo do próximo passo; "Agora o teste passa." é resultado. Por isso o rótulo é
 # fechado: artigo, um nome e no máximo um complemento com preposição, sem espaço para verbo.
 LABEL = re.compile(
     r"^(?:(?P<agora>agora (?:o|a|os|as) )\w+(?: (?:de|do|da|dos|das|no|na|nos|nas|em|para|com)(?: (?:o|a|os|as))? \w+)?|"
-    r"(?P<next>next, the )\w+(?: \w+)?)$",
+    r"(?P<next>next, the )\w+)$",  # duas palavras já cabem sujeito e verbo ("the tests pass")
     re.IGNORECASE,
 )
 # Número, nome de arquivo ou de código, pergunta, vírgula ou dois-pontos no meio: há mais que um anúncio.
