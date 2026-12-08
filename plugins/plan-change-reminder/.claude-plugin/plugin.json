@@ -1,0 +1,17 @@
+{
+  "name": "plan-change-reminder",
+  "description": "Optional desktop-app reminder: at the closing card, ask Claude to say what differs from the plan you approved.",
+  "author": {
+    "name": "Jaime Basso",
+    "url": "https://github.com/JaimeJunr"
+  },
+  "homepage": "https://github.com/JaimeJunr/claude-code-communication-skills",
+  "repository": "https://github.com/JaimeJunr/claude-code-communication-skills",
+  "license": "MIT",
+  "keywords": [
+    "report",
+    "plan",
+    "hooks",
+    "claude-code"
+  ]
+}

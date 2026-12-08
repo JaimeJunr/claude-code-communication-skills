@@ -27,9 +27,9 @@ apagar ressalvas; um editor pode substituir a voz pessoal. Empilhar todos també
 acrescenta instruções concorrentes e custo de contexto. A stack escolhe uma
 receita por tarefa, separa conversa, prosa publicável e texto de máquina, e não
 inclui hook que reinjete estilo. Os únicos hooks são dois hooks pequenos de
-contexto (a hora atual e o ambiente de trabalho) e, no plugin opcional
-project-todo, o to-do do projeto e uma checagem de que trabalho adiado ganhou
-registro.
+contexto (a hora atual e o ambiente de trabalho) e, em plugins opcionais, o
+to-do do projeto, uma checagem de que trabalho adiado ganhou registro e um
+lembrete no cartão de fechamento.
 
 A pesquisa está em [DESIGN.md](docs/research/DESIGN.md) e
 [ANALYSIS.md](docs/research/ANALYSIS.md). O layout segue o marketplace frontend
@@ -102,6 +102,13 @@ não criou nem citou issue, ticket ou item de to-do, barra o fim do turno uma
 vez e pede o registro. Lista na descrição do PR ou na lista de tarefas da
 própria sessão não conta. Os dois hooks precisam de `python3` e ficam calados
 sem ele.
+O plugin opcional **plan-change-reminder** tem um hook que dispara só no cartão
+de fechamento do app desktop (`PreToolUse` em `mcp__ccd_turn__wrap_up`). Ele
+pede para o Claude dizer o que saiu diferente do plano que você aprovou, uma vez
+por mudança. A mesma ideia dentro do estilo de saída não surtiu efeito em
+replays de um turno real; no cartão, sim ([caso B16](docs/GOALS.md)). Sessão de
+terminal não tem cartão de fechamento, então lá ele nunca dispara.
+
 O plugin opcional **stt-repair** corrige erros de fala para texto (ditado) a
 partir de um glossário e pergunta quando um nome fica ambíguo. O plugin opcional
 **communication-router** guarda o roteador, a precedência e os
@@ -115,6 +122,7 @@ receita `eli5-ste:eli5` de Rahul.
 | `communication-router` | `communication-stack` | 1 |
 | `stt-repair` | `stt-repair` | 1 |
 | `project-todo` |  | 0 |
+| `plan-change-reminder` |  | 0 |
 | `caveman` | `caveman` | 1 |
 | `i-have-adhd` | `i-have-adhd` | 1 |
 | `humanizer` | `humanizer` | 1 |
@@ -139,6 +147,7 @@ melhora a comunicação ou a escrita do Claude Code. Instale só os que quiser:
 ```text
 /plugin install communication-router@communication-stack
 /plugin install stt-repair@communication-stack
+/plugin install plan-change-reminder@communication-stack
 /plugin install project-todo@communication-stack
 /plugin install caveman@communication-stack
 /plugin install i-have-adhd@communication-stack
@@ -319,7 +328,8 @@ e o [registro dos 44 conflitos](docs/research/DESIGN.md#complete-register-of-all
   statusline ou alteração de AGENTS.md. O estilo de saída já está selecionado,
   então reinjetá-lo só duplica. Os dois hooks de contexto acima trazem fatos que
   o modelo não vê, não estilo; os hooks opcionais do project-todo só mostram o
-  to-do e fazem valer uma regra do Stack Focus.
+  to-do e fazem valer uma regra do Stack Focus; o lembrete opcional é uma
+  checagem medida no cartão de fechamento.
 
 ## Sincronização
 

@@ -27,7 +27,8 @@ overwrite personal voice. Stacking them also adds competing instructions and
 input cost. This stack combines reply layers with a fixed precedence, distinguishes chat from
 publishable prose and machine text, and keeps out every hook that re-injects a
 style. The only hooks are two small context hooks (the current time and the
-working environment) and one check that parked work gets a record.
+working environment) and, in optional plugins, one check that parked work gets a
+record and one reminder at the closing card.
 
 The research and source evidence live in [DESIGN.md](docs/research/DESIGN.md)
 and [ANALYSIS.md](docs/research/ANALYSIS.md). This repository uses the simpler
@@ -96,7 +97,16 @@ reminder that is not a task always goes to the file. Its `Stop` hook,
 language ("later", "out of scope", "fica para depois") and created no issue,
 ticket or to-do item and links none, it blocks the stop once and asks for the
 record. A list in a PR description or the session's own task list does not
-count. Both hooks need `python3` and stay silent without it. The owned, optional **stt-repair** plugin
+count. Both hooks need `python3` and stay silent without it.
+
+The owned, optional **plan-change-reminder** plugin has one hook that fires only
+on the desktop app's closing card (`PreToolUse` on `mcp__ccd_turn__wrap_up`). It
+asks Claude to say what differs from the plan you approved, once per change. The
+same idea inside the output style had no effect in replays of a real turn; at the
+card it did ([case B16](docs/GOALS.md)). Terminal sessions have no closing card,
+so it never fires there.
+
+The owned, optional **stt-repair** plugin
 repairs speech-to-text (dictation) errors from a glossary and asks when a name
 is ambiguous. The owned, optional
 **communication-router** plugin holds the router, precedence rules, and conflict
@@ -110,6 +120,7 @@ own hand-written style. It is distinct from Rahul's `eli5-ste:eli5` recipe.
 | `communication-router` | `communication-stack` | 1 |
 | `stt-repair` | `stt-repair` | 1 |
 | `project-todo` |  | 0 |
+| `plan-change-reminder` |  | 0 |
 | `caveman` | `caveman` | 1 |
 | `i-have-adhd` | `i-have-adhd` | 1 |
 | `humanizer` | `humanizer` | 1 |
@@ -134,6 +145,7 @@ how Claude Code communicates or writes. Add only the ones you want:
 ```text
 /plugin install communication-router@communication-stack
 /plugin install stt-repair@communication-stack
+/plugin install plan-change-reminder@communication-stack
 /plugin install project-todo@communication-stack
 /plugin install caveman@communication-stack
 /plugin install i-have-adhd@communication-stack
@@ -317,7 +329,8 @@ for the full 44-conflict register.
   The output style is already selected, so re-injecting it only duplicates it.
   The two context hooks above add facts the model cannot see, not style; the
   optional project-todo hooks only show the to-do file and enforce a Stack
-  Focus rule.
+  Focus rule; the optional plan-change reminder is one measured check at the
+  closing card.
 
 ## Keeping up with upstream
 
