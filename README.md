@@ -15,8 +15,6 @@ The core of this project is one plugin, `communication-stack`, with two parts:
   plain words, and ends with what you must do now.
 - **Two context hooks**: the current time on every prompt, and the repo, branch
   and machine load at session start.
-- **One reminder at the closing card** (desktop app only): say what changed
-  from the plan you approved.
 That is all you need. Every other plugin here is **optional**: each one changes
 or improves how Claude Code communicates or writes for a specific task (a
 brevity pass, plain-language explanations, editing a draft). Install only the
@@ -29,8 +27,8 @@ overwrite personal voice. Stacking them also adds competing instructions and
 input cost. This stack combines reply layers with a fixed precedence, distinguishes chat from
 publishable prose and machine text, and keeps out every hook that re-injects a
 style. The only hooks are two small context hooks (the current time and the
-working environment), one reminder at the closing card and one check that parked
-work gets a record.
+working environment) and, in optional plugins, one check that parked work gets a
+record and one reminder at the closing card.
 
 The research and source evidence live in [DESIGN.md](docs/research/DESIGN.md)
 and [ANALYSIS.md](docs/research/ANALYSIS.md). This repository uses the simpler
@@ -86,11 +84,7 @@ branch, uncommitted file count, and machine load (CPU, RAM, swap, memory
 pressure, temperature) at session start and at most every 5 minutes per
 session. The machine part reads `/proc`, so it appears on Linux only. The model
 cannot see the clock or the machine on its own; these hooks never touch the
-style. A third hook, `remind-plan-change.sh`, fires only on the desktop app's
-closing card (`PreToolUse` on `mcp__ccd_turn__wrap_up`) and asks the model to
-say what differs from the approved plan. The same sentence inside the style had
-no effect (0 of 3 replays of a real turn); at the card it worked in 6 of 6
-replays where the card was called. The owned, optional **project-todo** plugin keeps a to-do file per
+style. The owned, optional **project-todo** plugin keeps a to-do file per
 repo in `~/.local/share/claude-project-todo/<project>/todo.md` (or under
 `$XDG_DATA_HOME`): personal, never inside a versioned folder (a project's
 `memory/` is shared with the team in some setups), the same file for all the
@@ -103,7 +97,16 @@ reminder that is not a task always goes to the file. Its `Stop` hook,
 language ("later", "out of scope", "fica para depois") and created no issue,
 ticket or to-do item and links none, it blocks the stop once and asks for the
 record. A list in a PR description or the session's own task list does not
-count. Both hooks need `python3` and stay silent without it. The owned, optional **stt-repair** plugin
+count. Both hooks need `python3` and stay silent without it.
+
+The owned, optional **plan-change-reminder** plugin has one hook that fires only
+on the desktop app's closing card (`PreToolUse` on `mcp__ccd_turn__wrap_up`). It
+asks Claude to say what differs from the plan you approved, once per change. The
+same idea inside the output style had no effect in replays of a real turn; at the
+card it did ([case B16](docs/GOALS.md)). Terminal sessions have no closing card,
+so it never fires there.
+
+The owned, optional **stt-repair** plugin
 repairs speech-to-text (dictation) errors from a glossary and asks when a name
 is ambiguous. The owned, optional
 **communication-router** plugin holds the router, precedence rules, and conflict
@@ -117,6 +120,7 @@ own hand-written style. It is distinct from Rahul's `eli5-ste:eli5` recipe.
 | `communication-router` | `communication-stack` | 1 |
 | `stt-repair` | `stt-repair` | 1 |
 | `project-todo` |  | 0 |
+| `plan-change-reminder` |  | 0 |
 | `caveman` | `caveman` | 1 |
 | `i-have-adhd` | `i-have-adhd` | 1 |
 | `humanizer` | `humanizer` | 1 |
@@ -135,12 +139,13 @@ Once this repository is published, run in Claude Code:
 ```
 
 That is the only required install: it provides the Stack Focus style, the
-two context hooks and the closing-card reminder. Every plugin below is optional; each one changes or improves
+two context hooks. Every plugin below is optional; each one changes or improves
 how Claude Code communicates or writes. Add only the ones you want:
 
 ```text
 /plugin install communication-router@communication-stack
 /plugin install stt-repair@communication-stack
+/plugin install plan-change-reminder@communication-stack
 /plugin install project-todo@communication-stack
 /plugin install caveman@communication-stack
 /plugin install i-have-adhd@communication-stack
@@ -323,9 +328,9 @@ for the full 44-conflict register.
   always-on flags, automatic rewriting, statusline offers, or AGENTS.md edits.
   The output style is already selected, so re-injecting it only duplicates it.
   The two context hooks above add facts the model cannot see, not style; the
-  closing-card reminder is one measured check, not the style again; the
   optional project-todo hooks only show the to-do file and enforce a Stack
-  Focus rule.
+  Focus rule; the optional plan-change reminder is one measured check at the
+  closing card.
 
 ## Keeping up with upstream
 
