@@ -88,11 +88,11 @@ swap, pressão de memória, temperatura) no início da sessão e no máximo a ca
 minutos por sessão. A parte da máquina lê `/proc`, então só aparece no Linux. O
 modelo não vê o relógio nem a máquina sozinho; esses hooks não mexem no estilo.
 O plugin opcional **project-todo** mudou para o repositório Thinkback
-(https://github.com/JaimeJunr/thinkback) como `project-todo@thinkback`. Para trocar:
+(https://github.com/JaimeJunr/thinkback) como parte do plugin `thinkback-escopo@thinkback`. Para trocar:
 
 ```text
 /plugin marketplace add JaimeJunr/thinkback
-/plugin install project-todo@thinkback
+/plugin install thinkback-escopo@thinkback
 /plugin uninstall project-todo@communication-stack
 ```
 

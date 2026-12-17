@@ -162,4 +162,4 @@ because some teams version that folder: tasks go to the tracker, and to the
 file only with no tracker; reminders always go to the file.
 
 2026-12-17: the project-todo plugin moved to the Thinkback repo as
-`project-todo@thinkback`. The recorded results above stand; only the install source changed.
+part of `thinkback-escopo@thinkback`. The recorded results above stand; only the install source changed.
