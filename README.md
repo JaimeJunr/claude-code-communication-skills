@@ -87,8 +87,9 @@ style. The optional **project-todo** plugin moved to the Thinkback repo
 (https://github.com/JaimeJunr/thinkback) as `project-todo@thinkback`. To switch:
 
 ```text
-/plugin uninstall project-todo@communication-stack
+/plugin marketplace add JaimeJunr/thinkback
 /plugin install project-todo@thinkback
+/plugin uninstall project-todo@communication-stack
 ```
 
 Existing to-do files in `~/.local/share/claude-project-todo/` are reused.

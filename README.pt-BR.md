@@ -91,8 +91,9 @@ O plugin opcional **project-todo** mudou para o repositório Thinkback
 (https://github.com/JaimeJunr/thinkback) como `project-todo@thinkback`. Para trocar:
 
 ```text
-/plugin uninstall project-todo@communication-stack
+/plugin marketplace add JaimeJunr/thinkback
 /plugin install project-todo@thinkback
+/plugin uninstall project-todo@communication-stack
 ```
 
 Os arquivos de to-do que já existem em `~/.local/share/claude-project-todo/` são reaproveitados.
