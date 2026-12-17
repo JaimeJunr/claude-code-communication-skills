@@ -27,8 +27,7 @@ apagar ressalvas; um editor pode substituir a voz pessoal. Empilhar todos també
 acrescenta instruções concorrentes e custo de contexto. A stack escolhe uma
 receita por tarefa, separa conversa, prosa publicável e texto de máquina, e não
 inclui hook que reinjete estilo. Os únicos hooks são dois hooks pequenos de
-contexto (a hora atual e o ambiente de trabalho) e, em plugins opcionais, o
-to-do do projeto, uma checagem de que trabalho adiado ganhou registro e um
+contexto (a hora atual e o ambiente de trabalho) e, em plugins opcionais, um
 lembrete no cartão de fechamento.
 
 A pesquisa está em [DESIGN.md](docs/research/DESIGN.md) e
@@ -88,20 +87,16 @@ repo, branch, número de arquivos não commitados e carga da máquina (CPU, RAM,
 swap, pressão de memória, temperatura) no início da sessão e no máximo a cada 5
 minutos por sessão. A parte da máquina lê `/proc`, então só aparece no Linux. O
 modelo não vê o relógio nem a máquina sozinho; esses hooks não mexem no estilo.
-O plugin opcional **project-todo** guarda um to-do por projeto em
-`~/.local/share/claude-project-todo/<projeto>/todo.md` (ou em `$XDG_DATA_HOME`):
-pessoal, nunca dentro de pasta versionada (em alguns times a `memory/` do projeto
-é compartilhada), o mesmo para todas as worktrees do repo, e mostrado (caminho e
-itens abertos, no máximo 10) no início da sessão. Um hook `PreToolUse` deixa o
-Claude Code ler e gravar só esse arquivo sem pedir permissão. Tarefa deixada para depois vai para
-o tracker do projeto (issue no GitHub, ticket no Jira) e só vai para o arquivo
-quando não há tracker; lembrete que não é tarefa vai sempre para o arquivo. O
-hook `Stop` dele, `check-deferred-work.sh`, lê o turno atual: se ele adia
-trabalho em qualquer idioma ("later", "fora do escopo", "fica para depois") e
-não criou nem citou issue, ticket ou item de to-do, barra o fim do turno uma
-vez e pede o registro. Lista na descrição do PR ou na lista de tarefas da
-própria sessão não conta. Os dois hooks precisam de `python3` e ficam calados
-sem ele.
+O plugin opcional **project-todo** mudou para o repositório Thinkback
+(https://github.com/JaimeJunr/thinkback) como `project-todo@thinkback`. Para trocar:
+
+```text
+/plugin uninstall project-todo@communication-stack
+/plugin install project-todo@thinkback
+```
+
+Os arquivos de to-do que já existem em `~/.local/share/claude-project-todo/` são reaproveitados.
+
 O plugin opcional **plan-change-reminder** tem um hook que dispara só no cartão
 de fechamento do app desktop (`PreToolUse` em `mcp__ccd_turn__wrap_up`). Ele
 pede para o Claude dizer o que saiu diferente do plano que você aprovou, uma vez
@@ -121,7 +116,6 @@ receita `eli5-ste:eli5` de Rahul.
 | `communication-stack` |  | 0 |
 | `communication-router` | `communication-stack` | 1 |
 | `stt-repair` | `stt-repair` | 1 |
-| `project-todo` |  | 0 |
 | `plan-change-reminder` |  | 0 |
 | `caveman` | `caveman` | 1 |
 | `i-have-adhd` | `i-have-adhd` | 1 |
@@ -148,7 +142,6 @@ melhora a comunicação ou a escrita do Claude Code. Instale só os que quiser:
 /plugin install communication-router@communication-stack
 /plugin install stt-repair@communication-stack
 /plugin install plan-change-reminder@communication-stack
-/plugin install project-todo@communication-stack
 /plugin install caveman@communication-stack
 /plugin install i-have-adhd@communication-stack
 /plugin install humanizer@communication-stack
@@ -348,8 +341,7 @@ e o [registro dos 44 conflitos](docs/research/DESIGN.md#complete-register-of-all
   reinjeção de estilo, flag always-on, reescrita automática, oferta de
   statusline ou alteração de AGENTS.md. O estilo de saída já está selecionado,
   então reinjetá-lo só duplica. Os dois hooks de contexto acima trazem fatos que
-  o modelo não vê, não estilo; os hooks opcionais do project-todo só mostram o
-  to-do e fazem valer uma regra do Stack Focus; o lembrete opcional é uma
+  o modelo não vê, não estilo; o lembrete opcional é uma
   checagem medida no cartão de fechamento.
 
 ## Sincronização

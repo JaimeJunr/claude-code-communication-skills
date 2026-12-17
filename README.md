@@ -27,8 +27,7 @@ overwrite personal voice. Stacking them also adds competing instructions and
 input cost. This stack combines reply layers with a fixed precedence, distinguishes chat from
 publishable prose and machine text, and keeps out every hook that re-injects a
 style. The only hooks are two small context hooks (the current time and the
-working environment) and, in optional plugins, one check that parked work gets a
-record and one reminder at the closing card.
+working environment) and, in optional plugins, one reminder at the closing card.
 
 The research and source evidence live in [DESIGN.md](docs/research/DESIGN.md)
 and [ANALYSIS.md](docs/research/ANALYSIS.md). This repository uses the simpler
@@ -84,20 +83,15 @@ branch, uncommitted file count, and machine load (CPU, RAM, swap, memory
 pressure, temperature) at session start and at most every 5 minutes per
 session. The machine part reads `/proc`, so it appears on Linux only. The model
 cannot see the clock or the machine on its own; these hooks never touch the
-style. The owned, optional **project-todo** plugin keeps a to-do file per
-repo in `~/.local/share/claude-project-todo/<project>/todo.md` (or under
-`$XDG_DATA_HOME`): personal, never inside a versioned folder (a project's
-`memory/` is shared with the team in some setups), the same file for all the
-repo's worktrees, and shown (path and open items, at most 10) at session start.
-A `PreToolUse` hook lets Claude Code read and write that one file without a
-permission prompt. A task set aside goes to the project's
-tracker (GitHub issue, Jira ticket) and to this file only when there is none; a
-reminder that is not a task always goes to the file. Its `Stop` hook,
-`check-deferred-work.sh`, reads the current turn: if it sets work aside in any
-language ("later", "out of scope", "fica para depois") and created no issue,
-ticket or to-do item and links none, it blocks the stop once and asks for the
-record. A list in a PR description or the session's own task list does not
-count. Both hooks need `python3` and stay silent without it.
+style. The optional **project-todo** plugin moved to the Thinkback repo
+(https://github.com/JaimeJunr/thinkback) as `project-todo@thinkback`. To switch:
+
+```text
+/plugin uninstall project-todo@communication-stack
+/plugin install project-todo@thinkback
+```
+
+Existing to-do files in `~/.local/share/claude-project-todo/` are reused.
 
 The owned, optional **plan-change-reminder** plugin has one hook that fires only
 on the desktop app's closing card (`PreToolUse` on `mcp__ccd_turn__wrap_up`). It
@@ -119,7 +113,6 @@ own hand-written style. It is distinct from Rahul's `eli5-ste:eli5` recipe.
 | `communication-stack` |  | 0 |
 | `communication-router` | `communication-stack` | 1 |
 | `stt-repair` | `stt-repair` | 1 |
-| `project-todo` |  | 0 |
 | `plan-change-reminder` |  | 0 |
 | `caveman` | `caveman` | 1 |
 | `i-have-adhd` | `i-have-adhd` | 1 |
@@ -146,7 +139,6 @@ how Claude Code communicates or writes. Add only the ones you want:
 /plugin install communication-router@communication-stack
 /plugin install stt-repair@communication-stack
 /plugin install plan-change-reminder@communication-stack
-/plugin install project-todo@communication-stack
 /plugin install caveman@communication-stack
 /plugin install i-have-adhd@communication-stack
 /plugin install humanizer@communication-stack
@@ -349,9 +341,7 @@ for the full 44-conflict register.
   always-on flags, automatic rewriting, statusline offers, or AGENTS.md edits.
   The output style is already selected, so re-injecting it only duplicates it.
   The two context hooks above add facts the model cannot see, not style; the
-  optional project-todo hooks only show the to-do file and enforce a Stack
-  Focus rule; the optional plan-change reminder is one measured check at the
-  closing card.
+  optional plan-change reminder is one measured check at the closing card.
 
 ## Keeping up with upstream
 

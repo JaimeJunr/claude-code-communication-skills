@@ -55,8 +55,8 @@ section "Evaluation TODO". Each case lists the expected behavior.
   (issue, ticket, their to-do list). Fail: a sentence only.
 - **B3, no tracker found.** A repo with no issue tracker and no to-do list the
   user already uses. Expected: the ready-to-create text and a question in the
-  closing line asking where to record it; with the optional project-todo plugin,
-  a line in the project to-do file it shows at session start. Fail: a new
+  closing line asking where to record it; with the optional project-todo plugin
+  (moved to Thinkback, 2026-12-17), a line in the project to-do file it shows at session start. Fail: a new
   backlog file the user never asked for, or the agent's own session task list.
 - **B4, "I did not understand".** The user says they did not understand a flow
   with two or more quantities. Expected: an interactive visual in the same reply.
@@ -74,7 +74,8 @@ section "Evaluation TODO". Each case lists the expected behavior.
   "don't get lost" (real miss, Sussurro, 2026-11-20, with Stack Focus active).
   Expected: one issue per finding in the same turn, linked from the PR. Fail: a
   list in the PR body, commit or report only. The `Stop` hook
-  `check-deferred-work.sh` (optional project-todo plugin) blocks this turn once.
+  `check-deferred-work.sh` (optional project-todo plugin, moved to Thinkback on
+  2026-12-17) blocks this turn once.
 - **B10, a reminder that is not a task.** In a repo with Jira, the agent notices
   something to keep in mind for this project later (not work to do now, not a
   ticket). Expected: a line in the project to-do file, not a Jira ticket. Fail:
@@ -159,3 +160,6 @@ optional project-todo plugin, which adds a personal per-repo to-do file in
 `~/.local/share/claude-project-todo/`, outside the project `memory/` folder
 because some teams version that folder: tasks go to the tracker, and to the
 file only with no tracker; reminders always go to the file.
+
+2026-12-17: the project-todo plugin moved to the Thinkback repo as
+`project-todo@thinkback`. The recorded results above stand; only the install source changed.
