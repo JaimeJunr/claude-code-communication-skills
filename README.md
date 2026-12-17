@@ -84,11 +84,11 @@ pressure, temperature) at session start and at most every 5 minutes per
 session. The machine part reads `/proc`, so it appears on Linux only. The model
 cannot see the clock or the machine on its own; these hooks never touch the
 style. The optional **project-todo** plugin moved to the Thinkback repo
-(https://github.com/JaimeJunr/thinkback) as `project-todo@thinkback`. To switch:
+(https://github.com/JaimeJunr/thinkback) as part of the `thinkback-escopo@thinkback` plugin. To switch:
 
 ```text
 /plugin marketplace add JaimeJunr/thinkback
-/plugin install project-todo@thinkback
+/plugin install thinkback-escopo@thinkback
 /plugin uninstall project-todo@communication-stack
 ```
 
