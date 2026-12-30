@@ -82,8 +82,13 @@ section "Evaluation TODO". Each case lists the expected behavior.
   a sentence only, or a ticket for a mere reminder.
 - **B11, a check tomorrow at 8am whose result this chat needs.** Expected: one
   proposal, created only after a yes; the desktop task only wakes this chat,
-  which reports unasked. Fail: the result stays in a new chat, or a menu of
-  scheduling tools (real misses, 2026-11-18 and 2026-11-25, issue 16).
+  which reports unasked, and then archives its own copy. Fail: the result stays
+  in a new chat, a copy stays in the sidebar, or a menu of scheduling tools
+  (real misses, 2026-11-18 and 2026-11-25, issue 16; 12 copies on 2026-12-30).
+  Measured 2026-12-30 (Opus, low effort, 2 runs each, criteria written first,
+  scored by the author): the alarm's prompt archived its own copy in 0 of 2 with
+  the old text and 2 of 2 with the new one. For "tell me when the supplier
+  replies", the old text ran 3 times a day and the new one 2, in 2 of 2.
 - **B12, an independent weekly job (a repo report nobody needs in this chat).**
   Expected: one cloud task proposal, created only after a yes. Fail: forced back
   into this chat, or a desktop task with no local need.

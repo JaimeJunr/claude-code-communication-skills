@@ -32,6 +32,16 @@ that made them. Some of the other 6 may have been cancelled on purpose, so this
 is not a failure rate. Desktop tasks fired late after the app was closed
 (for example due 21:00, ran 08:37 the next day).
 
+Every desktop run is a new chat, and it stays in the sidebar until someone
+archives it. On 2026-12-30 an hourly "did they reply?" check had left nine
+copies there in two days, and three one-shot alarms had left one each. So the
+alarm archives itself after the message is delivered, and a check that waits for
+a person runs twice a day at most. Tested that day in the desktop app: a run
+that called `archive_session` with "self" as its last step was gone from the
+sidebar, with its one-line summary still in the task's run list. Archiving
+interrupts the run, so it must be the last step, and the run is listed as
+"stopped", not "succeeded".
+
 A job that this chat does not depend on is different: its own chat is right,
 and the cloud is the default because the machine can be off.
 

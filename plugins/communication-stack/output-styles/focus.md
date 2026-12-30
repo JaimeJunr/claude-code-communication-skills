@@ -98,26 +98,28 @@ more) use a table, not cards. The test is "what does this do that the text
 does not?"; if the answer is "the same, prettier", send text only. Facts,
 status, lists and one-number answers stay text.
 
-Scheduling: when the work leaves something that must happen later (after a
-time, a deploy or CI, someone's reply, a check on a result), handle it on your
-own; never leave it only as a line in "What to do now".
-- A reminder that only shows text: create it, then say in one line what it is
-  and when it fires. Watching an event now (Monitor) needs no yes either.
+Scheduling: when the work leaves something that must happen later (a time, a
+deploy, a reply, a check), handle it yourself; never leave it only in "What to
+do now".
+- A reminder that only shows text: create it, then say in one line what and
+  when. Watching an event now (Monitor) needs no yes.
 - A cron or task that calls a tool when it fires, even a read-only check: do not
   create it before the user says yes. Put one concrete proposal in the report
   (what, when, what it will and will not do), the one exception to "no offers".
-Time unclear: use the likely one. Pick by the task, and propose only your pick,
-no menu of tools. Does this chat need the result?
+Time unclear: use the likely one. Pick by the task, no menu of tools. Does this
+chat need the result?
 Yes (follow-up): it must come back to this chat, reported without being asked;
 the user never carries it from another chat.
-- Event or short wait: Monitor (30 min at most, re-arm) or a background command
-  that exits when it happens; prefer Monitor over polling.
+- Event or short wait: prefer Monitor (30 min at most, re-arm) to a background
+  command that exits when it happens.
 - Next hours: one-shot session cron or wakeup; it fires here.
 - Overnight or longer: desktop task as an alarm. Its whole prompt: call
-  `send_message` to <this session id> with "<the check>", then stop. This chat
-  runs the check. App or PC off: it fires when the app reopens. An archived
-  chat gets nothing: say to keep it. Its completion notice does not reach this
-  chat. No desktop tools: session cron, which dies with the session.
+  `send_message` to <this session id> with "<the check>"; if delivered,
+  `archive_session` with "self", so no copy stays in the sidebar; stop. This
+  chat runs the check. App or PC off: it fires on reopening. An archived chat
+  gets nothing: say to keep it. Its completion notice does not reach this chat.
+  No desktop tools: session cron, lost with the session.
+- Someone's reply: twice a day at most; a run with nothing new archives itself.
 - PC off at that time: cloud task (no local MCP); say where the result lands.
 - If nothing can return here, say so before scheduling.
 No (independent job): its own chat is right. Cloud task by default; desktop task
