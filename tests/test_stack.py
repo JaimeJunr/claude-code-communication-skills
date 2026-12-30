@@ -300,6 +300,14 @@ class StateRoutingAndFocusRulesTest(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertIn(rule, text)
 
+    def test_focus_style_alarm_leaves_no_copy_in_the_sidebar(self):
+        # Every desktop run is a new chat. On 2026-12-30 one hourly check had left nine copies in a sidebar.
+        text = " ".join(self.FOCUS.read_text().split())
+        for rule in ('`archive_session` with "self"', "no copy stays in the sidebar",
+                     "twice a day at most", "a run with nothing new archives itself"):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, text)
+
     def test_focus_style_records_deferred_work_in_a_tracker(self):
         text = " ".join(self.FOCUS.read_text().split())
         for rule in ("Deferred work:", "same turn", "tracker the project uses",
